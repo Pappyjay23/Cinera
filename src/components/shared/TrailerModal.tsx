@@ -139,9 +139,10 @@ const TrailerModal = ({ target, onClose }: TrailerModalProps) => {
 								href={watchUrl}
 								target='_blank'
 								rel='noopener noreferrer'
-								className='hidden min-h-11 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 text-[10px] font-semibold uppercase tracking-wider text-white/65 transition-colors duration-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 sm:flex'>
+								aria-label='Open trailer on YouTube (opens in a new tab)'
+								className='flex min-h-11 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 text-[10px] font-semibold uppercase tracking-wider text-white/65 transition-colors duration-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
 								<IoOpenOutline aria-hidden='true' size={14} />
-								YouTube
+								<span className='hidden sm:inline'>YouTube</span>
 							</a>
 						)}
 						<button
@@ -155,71 +156,75 @@ const TrailerModal = ({ target, onClose }: TrailerModalProps) => {
 					</div>
 				</header>
 
-				<div className='relative min-h-0 flex-1 overflow-hidden bg-black md:aspect-video md:flex-none md:rounded-3xl md:border md:border-white/15'>
-					{isResolving ? (
-						<div className='flex h-full w-full flex-col items-center justify-center gap-3 bg-black px-6 text-center'>
-							<span className='h-8 w-8 animate-spin rounded-full border-2 border-teal-400/25 border-t-teal-400' />
-							<p className='text-xs text-white/55'>Loading trailer…</p>
-						</div>
-					) : isUnavailable ? (
-						<div className='flex h-full w-full flex-col items-center justify-center gap-4 bg-black px-6 text-center'>
-							<div className='flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white/40'>
-								<IoFilmOutline aria-hidden='true' size={30} />
+				<div className='flex min-h-0 flex-1 items-center justify-center md:block md:flex-none'>
+					<div className='relative aspect-video w-full max-w-[min(100%,calc((100dvh-7rem)*16/9))] overflow-hidden bg-black md:max-w-none md:rounded-3xl md:border md:border-white/15'>
+						{isResolving ? (
+							<div className='flex h-full w-full flex-col items-center justify-center gap-2.5 bg-black px-6 text-center'>
+								<span className='h-6 w-6 animate-spin rounded-full border-2 border-teal-400/25 border-t-teal-400' />
+								<p className='text-xs text-white/55'>Loading trailer…</p>
 							</div>
-							<div>
-								<h3 className='text-lg font-semibold text-white'>
-									Trailer unavailable
-								</h3>
-								<p className='mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-white/45'>
-									We couldn&apos;t find a playable trailer for{" "}
-									<span className='text-white/70'>{target.title}</span> right
-									now.
-								</p>
-							</div>
-							<div className='flex flex-wrap items-center justify-center gap-2'>
-								{!target.key && (
+						) : isUnavailable ? (
+							<div className='flex h-full w-full flex-col items-center justify-center gap-2.5 overflow-y-auto bg-black px-5 py-4 text-center sm:gap-4 sm:px-6'>
+								<div className='hidden h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white/40 sm:flex'>
+									<IoFilmOutline aria-hidden='true' size={24} />
+								</div>
+								<div>
+									<h3 className='text-base font-semibold text-white sm:text-lg'>
+										Trailer unavailable
+									</h3>
+									<p className='mx-auto mt-1 max-w-sm text-[11px] leading-relaxed text-white/45 sm:mt-1.5 sm:text-xs'>
+										We couldn&apos;t find a playable trailer for{" "}
+										<span className='text-white/70'>{target.title}</span> right
+										now.
+									</p>
+								</div>
+								<div className='flex flex-wrap items-center justify-center gap-2'>
+									{!target.key && (
+										<button
+											type='button'
+											onClick={() => void refetch()}
+											disabled={isFetching}
+											className='flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-teal-600 px-4 py-2.5 text-[11px] font-semibold text-white transition-all duration-300 hover:bg-teal-500 active:scale-95 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 sm:min-h-11 sm:px-5 sm:py-3 sm:text-xs'>
+											<IoRefreshOutline
+												aria-hidden='true'
+												size={15}
+												className={isFetching ? "animate-spin" : ""}
+											/>
+											{isFetching ? "Trying again…" : "Try again"}
+										</button>
+									)}
 									<button
 										type='button'
-										onClick={() => void refetch()}
-										disabled={isFetching}
-										className='flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-teal-600 px-5 py-3 text-xs font-semibold text-white transition-all duration-300 hover:bg-teal-500 active:scale-95 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
-										<IoRefreshOutline
-											aria-hidden='true'
-											size={15}
-											className={isFetching ? "animate-spin" : ""}
-										/>
-										{isFetching ? "Trying again…" : "Try again"}
+										onClick={() => onCloseRef.current()}
+										className='min-h-10 cursor-pointer rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-[11px] font-semibold text-white transition-all duration-300 hover:bg-white/10 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 sm:min-h-11 sm:px-5 sm:py-3 sm:text-xs'>
+										Back to Cinera
 									</button>
-								)}
-								<button
-									type='button'
-									onClick={() => onCloseRef.current()}
-									className='min-h-11 cursor-pointer rounded-full border border-white/15 bg-white/5 px-5 py-3 text-xs font-semibold text-white transition-all duration-300 hover:bg-white/10 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
-									Back to Cinera
-								</button>
-							</div>
-						</div>
-					) : (
-						<>
-							<iframe
-								key={videoKey}
-								src={embedUrl ?? undefined}
-								title={`${target.title} trailer`}
-								allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
-								allowFullScreen
-								referrerPolicy='strict-origin-when-cross-origin'
-								onLoad={() => setIsFrameLoaded(true)}
-								className='h-full w-full border-0'
-							/>
-
-							{!isFrameLoaded && (
-								<div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black px-6 text-center'>
-									<span className='h-8 w-8 animate-spin rounded-full border-2 border-teal-400/25 border-t-teal-400' />
-									<p className='text-xs text-white/55'>Loading player…</p>
 								</div>
-							)}
-						</>
-					)}
+							</div>
+						) : (
+							<>
+								<iframe
+									key={videoKey}
+									src={embedUrl ?? undefined}
+									width='100%'
+									height='100%'
+									title={`${target.title} trailer`}
+									allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
+									allowFullScreen
+									referrerPolicy='strict-origin-when-cross-origin'
+									onLoad={() => setIsFrameLoaded(true)}
+									className='absolute inset-0 block h-full w-full border-0'
+								/>
+
+								{!isFrameLoaded && (
+									<div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-black px-6 text-center'>
+										<span className='h-6 w-6 animate-spin rounded-full border-2 border-teal-400/25 border-t-teal-400' />
+										<p className='text-xs text-white/55'>Loading player…</p>
+									</div>
+								)}
+							</>
+						)}
+					</div>
 				</div>
 
 				<footer className='hidden shrink-0 items-center justify-between gap-3 px-1 pt-3 text-[10px] text-white/35 md:flex'>

@@ -91,6 +91,18 @@ npm run dev
 
 Now, you can navigate to http://localhost:5173/ to view the app.
 
+### Test on your phone (local network)
+
+Run the LAN-enabled dev server:
+
+```bash
+npm run dev:mobile
+```
+
+Open the **Network** URL Vite prints (for example `http://192.168.1.20:5173`) on a phone connected to the same Wi-Fi. If Windows blocks it, allow Node.js through Windows Firewall on Private networks.
+
+For Android over USB, `adb reverse tcp:5173 tcp:5173` then opening `http://localhost:5173` on the phone avoids Wi-Fi/firewall issues and keeps a secure localhost origin (useful for service-worker testing). Plain HTTP LAN URLs do not register service workers or support PWA installation.
+
 ### Build
 
 ```bash
