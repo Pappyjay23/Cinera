@@ -139,6 +139,7 @@ const MovieCard = ({
 		</div>
 	);
 
+	const isWatchlistCard = type === "watchlist";
 	const statusMeta = watchlistItem
 		? WATCHLIST_STATUS_META[watchlistItem.status]
 		: null;
@@ -203,8 +204,12 @@ const MovieCard = ({
 				/>
 
 				{/* Hover Overlay Content */}
-				<div className='pointer-events-none absolute inset-0 lg:bg-black/40 lg:backdrop-blur-[1px] z-30 transition-all duration-700 ease-in-out group-hover:opacity-100 opacity-100 lg:opacity-0'>
-					<div className='pointer-events-auto absolute top-4 right-4 flex gap-2'>
+				<div className='pointer-events-none absolute inset-0 z-30'>
+					<div
+						aria-hidden='true'
+						className='pointer-events-none absolute inset-0 hidden bg-black/40 opacity-0 backdrop-blur-[1px] transition-all duration-700 ease-in-out group-hover:opacity-100 group-focus-within:opacity-100 can-hover:block'
+					/>
+					<div className='pointer-events-auto absolute top-4 right-4 flex gap-2 opacity-100 transition-opacity duration-300 can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100'>
 						{type === "watchlist" ? (
 							<>
 								<button
@@ -215,7 +220,7 @@ const MovieCard = ({
 										handleManage();
 									}}
 									aria-label={`Edit ${title} in watchlist`}
-									className='transform-gpu p-2 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+									className='transform-gpu p-2 bg-teal-500/50 can-hover:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
 									<IoPencil aria-hidden='true' className='text-[10px] md:text-[11px]' />
 								</button>
 								<button
@@ -226,7 +231,7 @@ const MovieCard = ({
 										handlePlayTrailer();
 									}}
 									aria-label={`Play trailer for ${title}`}
-									className='transform-gpu p-2 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+									className='transform-gpu p-2 bg-teal-500/50 can-hover:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
 									<FaPlay aria-hidden='true' className='text-[6px] md:text-[8px]' />
 								</button>
 							</>
@@ -259,7 +264,7 @@ const MovieCard = ({
 										}}
 										disabled={addMutation.isPending}
 										aria-label={`Add ${title} to watchlist`}
-										className='transform-gpu p-2 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center disabled:cursor-wait disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+										className='transform-gpu p-2 bg-teal-500/50 can-hover:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center disabled:cursor-wait disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
 										{addMutation.isPending ? (
 											<span className='h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white' />
 										) : (
@@ -275,7 +280,7 @@ const MovieCard = ({
 										handlePlayTrailer();
 									}}
 									aria-label={`Play trailer for ${title}`}
-									className='transform-gpu p-1 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+									className='transform-gpu p-1 bg-teal-500/50 can-hover:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
 									<FaPlay aria-hidden='true' className='text-[6px] md:text-[8px]' />
 								</button>
 							</>
@@ -283,60 +288,122 @@ const MovieCard = ({
 					</div>
 				</div>
 
-				<div className='pointer-events-none absolute bottom-0 left-0 w-full p-4 md:p-5 z-30'>
-					<div className='flex flex-wrap items-center gap-1.5'>
-						{watchlistItem && statusMeta && (
-							<span
-								className={`px-2 py-0.5 backdrop-blur-md border rounded-full text-[9px] font-semibold tracking-wide flex items-center gap-1 select-none ${statusMeta.badgeClass}`}>
+				{isWatchlistCard ? (
+					<div className='pointer-events-none absolute bottom-0 left-0 w-full px-2 py-3 z-30 md:p-5'>
+						<div className='flex items-center gap-1 md:gap-1.5'>
+							{watchlistItem && statusMeta && (
 								<span
-									aria-hidden='true'
-									className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}
-								/>
-								{statusMeta.label}
-							</span>
-						)}
-						<span
-							className={`px-2 py-0.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-[9px] capitalize tracking-wide font-normal text-teal-300 select-none`}>
-							{genre}
-						</span>
-					</div>
-					<h3
-						className={`my-2 ${
-							size === "sm"
-								? "text-[11px] md:text-xs"
-								: "text-xs md:text-sm"
-						} font-light text-white leading-tight`}>
-						{title}
-					</h3>
-					<div
-						className={`flex items-center gap-2 flex-wrap mt-1 ${
-							size === "sm"
-								? "text-[9px] md:text-[10px]"
-								: "text-[10px] md:text-xs"
-						}`}>
-						<span className='text-white'>{year}</span>
-						<span className='w-1 h-1 bg-white/30 rounded-full' />
-						{mediaType && (
-							<>
-								<span className='text-teal-400 font-medium flex items-center gap-1'>
-									{mediaType === "tv" ? "Tv Series" : "Movie"}
+									className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[9px] font-normal tracking-wide backdrop-blur-md select-none md:px-2 md:text-[10px] ${statusMeta.badgeClass}`}>
+									{statusMeta.label}
 								</span>
-								<span className='w-1 h-1 bg-white/30 rounded-full' />
-							</>
-						)}
-						{watchlistItem?.userRating ? (
-							<span className='text-amber-300 font-semibold flex items-center gap-1'>
-								<IoStar aria-hidden='true' className='text-[10px] text-amber-400' />
-								{watchlistItem.userRating}/5
-							</span>
-						) : (
-							<span className='text-white font-medium flex items-center gap-1'>
-								<IoStar aria-hidden='true' className='text-[10px] text-orange-500' />{" "}
+							)}
+							{watchlistItem?.userRating ? (
+								<span
+									title='Your rating out of 10'
+									className='inline-flex items-center gap-0.5 whitespace-nowrap text-[9px] leading-none text-white md:gap-1 md:text-[10px]'>
+									<span className='sr-only'>Your rating: </span>
+									<IoStar
+										aria-hidden='true'
+										className='text-[9px] text-amber-400 md:text-[10px]'
+									/>
+									<span className='font-medium'>
+										{watchlistItem.userRating.toFixed(1)}
+									</span>
+									<span className='sr-only'> out of 10</span>
+								</span>
+							) : null}
+						</div>
+						<h3
+							className={`my-2 ${
+								size === "sm"
+									? "text-[11px] md:text-xs"
+									: "text-xs md:text-sm"
+							} font-light leading-tight text-white`}>
+							{title}
+						</h3>
+						<div
+							className={`mt-1 flex flex-wrap items-center gap-x-1 gap-y-1 md:gap-x-2 ${
+								size === "sm"
+									? "text-[9px] md:text-[10px]"
+									: "text-[10px] md:text-xs"
+							}`}>
+							<span className='text-white'>{year}</span>
+							<span
+								aria-hidden='true'
+								className='h-1 w-1 rounded-full bg-white/30'
+							/>
+							{mediaType && (
+								<>
+									<span className='font-medium text-teal-400'>
+										{mediaType === "tv" ? "Tv Series" : "Movie"}
+									</span>
+									<span
+										aria-hidden='true'
+										className='h-1 w-1 rounded-full bg-white/30'
+									/>
+								</>
+							)}
+							<span className='flex items-center gap-1 font-medium text-white'>
+								<IoStar
+									aria-hidden='true'
+									className='text-[10px] text-teal-400'
+								/>{" "}
 								<span className='flex items-center'>{rating}</span>
 							</span>
-						)}
+						</div>
 					</div>
-				</div>
+				) : (
+					<div className='pointer-events-none absolute bottom-0 left-0 w-full p-4 md:p-5 z-30'>
+						<div className='flex flex-wrap items-center gap-1.5'>
+							{watchlistItem && statusMeta && (
+								<span
+									className={`px-2 py-0.5 backdrop-blur-md border rounded-full text-[9px] font-semibold tracking-wide flex items-center gap-1 select-none ${statusMeta.badgeClass}`}>
+									<span
+										aria-hidden='true'
+										className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}
+									/>
+									{statusMeta.label}
+								</span>
+							)}
+							<span
+								className={`px-2 py-0.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-[9px] capitalize tracking-wide font-normal text-teal-300 select-none`}>
+								{genre}
+							</span>
+						</div>
+						<h3
+							className={`my-2 ${
+								size === "sm"
+									? "text-[11px] md:text-xs"
+									: "text-xs md:text-sm"
+							} font-light text-white leading-tight`}>
+							{title}
+						</h3>
+						<div
+							className={`flex items-center gap-2 flex-wrap mt-1 ${
+								size === "sm"
+									? "text-[9px] md:text-[10px]"
+									: "text-[10px] md:text-xs"
+							}`}>
+							<span className='text-white'>{year}</span>
+							<span className='w-1 h-1 bg-white/30 rounded-full' />
+							{mediaType && (
+								<>
+									<span className='text-teal-400 font-medium flex items-center gap-1'>
+										{mediaType === "tv" ? "Tv Series" : "Movie"}
+									</span>
+									<span className='w-1 h-1 bg-white/30 rounded-full' />
+								</>
+							)}
+							<span className='text-white font-medium flex items-center gap-1'>
+								<IoStar
+									aria-hidden='true'
+									className='text-[10px] text-orange-500'
+								/>{" "}
+								<span className='flex items-center'>{rating}</span>
+							</span>
+						</div>
+					</div>
+				)}
 			</div>
 
 			{editorItem && (

@@ -40,7 +40,7 @@ describe("filterAndSortWatchlist", () => {
 			mediaType: "movie",
 			title: "Dune: Part Two",
 			status: "watched",
-			userRating: 5,
+			userRating: 10,
 			createdAt: "2026-01-03T00:00:00.000Z",
 		}),
 		makeItem({
@@ -48,7 +48,7 @@ describe("filterAndSortWatchlist", () => {
 			mediaType: "tv",
 			title: "severance",
 			status: "watching",
-			userRating: 4,
+			userRating: 8,
 			createdAt: "2026-01-01T00:00:00.000Z",
 		}),
 		makeItem({
@@ -64,7 +64,7 @@ describe("filterAndSortWatchlist", () => {
 			mediaType: "movie",
 			title: "Arrival",
 			status: "watched",
-			userRating: 5,
+			userRating: 10,
 			createdAt: "2026-01-02T00:00:00.000Z",
 		}),
 	];

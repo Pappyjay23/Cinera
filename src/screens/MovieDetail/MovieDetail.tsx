@@ -212,7 +212,9 @@ const MovieDetailScreen = () => {
 								</>
 							)}
 							<div className='flex items-center gap-1 px-5 py-2 rounded-full bg-white/10 backdrop-blur-sm font-normal threed-effect'>
-								<span className='text-yellow-500 text-[10px]'>★</span>
+								<span aria-hidden='true' className='text-orange-500 text-[10px]'>
+									★
+								</span>
 								<span className='text-white'>
 									{media.vote_average.toFixed(1)}
 								</span>
