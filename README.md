@@ -112,8 +112,8 @@ Additional changes:
 
 ### Testing, CI and deployment
 
-- **37 unit/component tests across 6 files** using Vitest, React Testing Library, user-event, and jsdom.
-  - Watchlist filtering/sorting/counting/URL parsing, TMDB trailer selection and formatters, YouTube URL validation, watch-provider region merging, safe auth redirects, and the custom dropdown’s pointer + keyboard behavior.
+- **43 unit/component tests across 8 files** using Vitest, React Testing Library, user-event, and jsdom.
+  - Watchlist filtering/sorting/counting/URL parsing, TMDB trailer selection and formatters, YouTube URL validation, watch-provider region merging, safe auth redirects, avatar initials fallback, production CSP guardrails (Google OAuth avatars, DiceBear, TMDB), and the custom dropdown’s pointer + keyboard behavior.
 - **GitHub Actions CI** runs `lint → typecheck → test → build → npm audit --omit=dev` on pushes and PRs to `main`.
 - `npm audit --omit=dev` reports **0 vulnerabilities**. Ten moderate advisories remain in dev-only transitive tooling (`workbox-build → glob`, `typescript-eslint → minimatch`); they are not part of the client bundle.
 - `vercel.json` sets CSP, `X-Content-Type-Options`, `X-Frame-Options`, Referrer Policy, Permissions Policy, immutable asset caching, no-cache for the service worker/manifest, and an SPA fallback that excludes static files/extensions so missing assets return real 404s.
