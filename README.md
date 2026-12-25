@@ -16,11 +16,11 @@ Try it without signing up: open the [live demo](https://cinera-vp.vercel.app) an
 
 | Home | Watchlist 2.0 |
 | --- | --- |
-| ![Cinera home hero](docs/screenshots/home.jpg) | ![Personal watchlist with status tabs and filters](docs/screenshots/watchlist.jpg) |
+| ![Cinera home hero](docs/screenshots/home.png) | ![Personal watchlist with status tabs and filters](docs/screenshots/watchlist.png) |
 | **Watchlist editor** | **Trailer theater** |
-| ![Edit status, rating and notes in the watchlist sheet](docs/screenshots/watchlist-editor.jpg) | ![Dune trailer playing in the Cinera theater](docs/screenshots/trailer-theater.jpg) |
+| ![Edit status, rating and notes in the watchlist sheet](docs/screenshots/watchlist-editor.png) | ![Dune trailer playing in the Cinera theater](docs/screenshots/trailer-theater.png) |
 
-![Movie detail page with trailers, watch providers and attribution](docs/screenshots/movie-detail.jpg)
+![Movie detail page with trailers, watch providers and attribution](docs/screenshots/movie-detail.png)
 
 ---
 
