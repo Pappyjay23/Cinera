@@ -1,12 +1,16 @@
+import { lazy } from "react";
 import AppLayout from "@/components/AppLayout";
-import AuthCallback from "@/components/AuthCallback";
-import AuthScreen from "@/screens/Auth/Auth";
-import HomeScreen from "@/screens/Home/Home";
-import MovieDetailScreen from "@/screens/MovieDetail/MovieDetail";
-import MoviesScreen from "@/screens/Movies/Movies";
-import NotFoundScreen from "@/screens/NotFound/NotFound";
-import SearchScreen from "@/screens/Search/Search";
-import BookmarksScreen from "@/screens/Watchlist/Watchlist";
+
+const AuthCallback = lazy(() => import("@/components/AuthCallback"));
+const AuthScreen = lazy(() => import("@/screens/Auth/Auth"));
+const HomeScreen = lazy(() => import("@/screens/Home/Home"));
+const MovieDetailScreen = lazy(
+	() => import("@/screens/MovieDetail/MovieDetail"),
+);
+const MoviesScreen = lazy(() => import("@/screens/Movies/Movies"));
+const NotFoundScreen = lazy(() => import("@/screens/NotFound/NotFound"));
+const SearchScreen = lazy(() => import("@/screens/Search/Search"));
+const BookmarksScreen = lazy(() => import("@/screens/Watchlist/Watchlist"));
 
 export type AppRoute = {
 	path: string;

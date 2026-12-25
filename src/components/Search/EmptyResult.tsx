@@ -3,8 +3,10 @@ import { IoSearch } from "react-icons/io5";
 import { Link } from "react-router-dom";
 
 const EmptyResult = ({
-	description = "We couldn't find any movies or TV series matching your search. Try different keywords or browse our trending titles.",
+	title = "No Results Found",
+	description = "We couldn't find any movies or TV series matching your search. Try different keywords or explore one of these genres.",
 }: {
+	title?: string;
 	description?: string;
 }) => {
 	const { setSelectedGenres } = UseAppContext();
@@ -12,11 +14,11 @@ const EmptyResult = ({
 	return (
 		<div className='flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-700'>
 			<div className='relative mb-6'>
-				<IoSearch className='text-7xl text-white/10' />
+				<IoSearch aria-hidden='true' className='text-7xl text-white/10' />
 				<div className='absolute top-0 right-0 w-4 h-4 bg-teal-500 rounded-full animate-pulse' />
 			</div>
 
-			<h3 className='text-xl font-medium text-white mb-2'>No Results Found</h3>
+			<h3 className='text-xl font-medium text-white mb-2'>{title}</h3>
 			<p className='text-white/70 text-xs max-w-xs mb-8'>{description}</p>
 
 			{/* Re-engagement chips */}

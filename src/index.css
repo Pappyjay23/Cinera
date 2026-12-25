@@ -1,5 +1,36 @@
 @import "tailwindcss";
 
+@font-face {
+	font-family: "DM Sans";
+	src: url("/fonts/DMSans-Variable.woff2") format("woff2");
+	font-weight: 100 1000;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Raleway";
+	src: url("/fonts/Raleway-Variable.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Plus Jakarta Sans";
+	src: url("/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+	font-weight: 200 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+@layer base {
+	:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+		outline: 2px solid rgb(94 234 212 / 0.9);
+		outline-offset: 2px;
+	}
+}
+
 :root {
 	--font-raleway: "Raleway", sans-serif;
 	--font-dm-sans: "DM Sans", sans-serif;
@@ -92,4 +123,30 @@ body {
 
 .animate-shimmer {
   animation: shimmer 2s infinite;
+}
+
+@keyframes hero-fade {
+	from {
+		opacity: 0.35;
+		transform: scale(1.08);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1.06);
+	}
+}
+
+.animate-hero-fade {
+	animation: hero-fade 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }

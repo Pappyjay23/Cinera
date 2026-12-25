@@ -10,7 +10,9 @@ const OfflineScreen = () => {
 		<section className='relative h-svh overflow-hidden w-full flex justify-center items-center font-plus-jakarta'>
 			<img
 				src={"/app-bg.jpg"}
-				alt='Hero Background'
+				alt=''
+				aria-hidden='true'
+				decoding='async'
 				className='fixed top-0 left-0 w-full h-full object-cover z-1 blur-2xl scale-110 grayscale opacity-60'
 			/>
 
@@ -35,9 +37,9 @@ const OfflineScreen = () => {
 				<div className='h-px w-32 md:w-48 bg-linear-to-r from-transparent via-white/40 to-transparent my-6' />
 
 				<p className='font-medium text-sm md:text-lg max-w-75 md:max-w-md opacity-80 leading-relaxed'>
-					{`Don't worry, your data is safe.`}
+					{`Don't worry, your watchlist is safe.`}
 					<span className='block text-xs mt-2 font-light opacity-60'>
-						We'll sync your cinematic journey once you're back.
+						Cinera is online-first. Reconnect to keep exploring.
 					</span>
 				</p>
 

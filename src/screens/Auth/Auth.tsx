@@ -1,5 +1,7 @@
 import Logo from "@/components/ui/Logo";
 import { UserAuth } from "@/context/AuthContext";
+import { useDemoLogin } from "@/hooks/useDemoLogin";
+import { clearReturnTo, getReturnTo } from "@/utils/authRedirect";
 import { useEffect, useState } from "react";
 import { FaGoogle } from "react-icons/fa";
 import {
@@ -7,6 +9,7 @@ import {
 	IoEyeOutline,
 	IoLockClosedOutline,
 	IoMailOutline,
+	IoPersonOutline,
 } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -14,6 +17,7 @@ import z from "zod";
 
 const AuthScreen = () => {
 	const { signInWithEmail, signUpWithEmail, signInWithGoogle } = UserAuth();
+	const { startDemo, isStartingDemo } = useDemoLogin();
 
 	const pathname = window.location.pathname;
 
@@ -35,7 +39,6 @@ const AuthScreen = () => {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const navigate = useNavigate();
-	const returnTo = sessionStorage.getItem("returnTo") || "/";
 
 	const baseAuthSchema = {
 		email: z.email("Please enter a valid email"),
@@ -97,6 +100,7 @@ const AuthScreen = () => {
 			return;
 		}
 
+		const destination = getReturnTo("/");
 		setIsSubmitting(true);
 
 		try {
@@ -106,15 +110,13 @@ const AuthScreen = () => {
 					password: form.password,
 				});
 
-				console.log("res", res);
-
 				if (!res.success) {
 					toast.error(String(res.error));
 					return;
 				}
 
-				navigate(returnTo, { replace: true });
-				setTimeout(() => sessionStorage.removeItem("returnTo"), 700);
+				navigate(destination, { replace: true });
+				clearReturnTo();
 			} else {
 				const [firstName, ...rest] = form.fullName.trim().split(" ");
 				const lastName = rest.join(" ");
@@ -133,8 +135,8 @@ const AuthScreen = () => {
 					return;
 				}
 
-				navigate(returnTo, { replace: true });
-				setTimeout(() => sessionStorage.removeItem("returnTo"), 700);
+				navigate(destination, { replace: true });
+				clearReturnTo();
 			}
 		} finally {
 			setIsSubmitting(false);
@@ -156,7 +158,9 @@ const AuthScreen = () => {
 				<img
 					src='/app-bg.jpg'
 					className='w-full h-full object-cover opacity-20 scale-110 blur-sm'
-					alt='background'
+					alt=''
+					aria-hidden='true'
+					decoding='async'
 				/>
 				<div className='absolute inset-0 bg-radial-at-t from-teal-500/10 via-black/80 to-black' />
 			</div>
@@ -186,21 +190,37 @@ const AuthScreen = () => {
 					}}>
 					{!isLogin && (
 						<div>
+							<label htmlFor='auth-full-name' className='sr-only'>
+								Full Name
+							</label>
 							<div className='relative group'>
 								<input
+									id='auth-full-name'
+									name='name'
 									type='text'
+									autoComplete='name'
 									placeholder='Full Name'
 									value={form.fullName}
+									aria-invalid={Boolean(errors.fullName)}
+									aria-describedby={
+										errors.fullName ? "auth-full-name-error" : undefined
+									}
 									onChange={(e) => {
 										updateField("fullName", e.target.value);
 										validateField("fullName", e.target.value);
 									}}
-									className='w-full bg-white/5 border border-white/10 rounded-full py-4 px-12 text-xs md:text-sm text-white outline-none focus:border-teal-500/50 focus:bg-white/10 transition-all duration-300 placeholder:text-white/20'
+									className='w-full bg-white/5 border border-white/10 rounded-full py-4 px-12 text-xs md:text-sm text-white outline-none focus:border-teal-500/50 focus:bg-white/10 transition-all duration-300 placeholder:text-white/40'
 								/>
-								<IoMailOutline className='absolute left-4 top-1/2 -translate-y-1/2 text-white/30 text-base md:text-lg group-focus-within:text-teal-500 transition-colors' />
+								<IoPersonOutline
+									aria-hidden='true'
+									className='absolute left-4 top-1/2 -translate-y-1/2 text-white/40 text-base md:text-lg group-focus-within:text-teal-400 transition-colors'
+								/>
 							</div>
 							{errors.fullName && (
-								<p className='mt-2 text-[10px] text-red-400 px-4'>
+								<p
+									id='auth-full-name-error'
+									role='alert'
+									className='mt-2 text-[11px] text-red-300 px-4'>
 									{errors.fullName}
 								</p>
 							)}
@@ -208,48 +228,85 @@ const AuthScreen = () => {
 					)}
 
 					<div>
+						<label htmlFor='auth-email' className='sr-only'>
+							Email Address
+						</label>
 						<div className='relative group'>
 							<input
+								id='auth-email'
+								name='email'
 								type='email'
+								inputMode='email'
+								autoComplete='email'
 								placeholder='Email Address'
 								value={form.email}
+								aria-invalid={Boolean(errors.email)}
+								aria-describedby={errors.email ? "auth-email-error" : undefined}
 								onChange={(e) => {
 									updateField("email", e.target.value);
 									validateField("email", e.target.value);
 								}}
-								className='w-full bg-white/5 border border-white/10 rounded-full py-4 px-12 text-xs md:text-sm text-white outline-none focus:border-teal-500/50 focus:bg-white/10 transition-all duration-300 placeholder:text-white/20'
+								className='w-full bg-white/5 border border-white/10 rounded-full py-4 px-12 text-xs md:text-sm text-white outline-none focus:border-teal-500/50 focus:bg-white/10 transition-all duration-300 placeholder:text-white/40'
 							/>
-							<IoMailOutline className='absolute left-4 top-1/2 -translate-y-1/2 text-white/30 text-base md:text-lg group-focus-within:text-teal-500 transition-colors' />
+							<IoMailOutline
+								aria-hidden='true'
+								className='absolute left-4 top-1/2 -translate-y-1/2 text-white/40 text-base md:text-lg group-focus-within:text-teal-400 transition-colors'
+							/>
 						</div>
 						{errors.email && (
-							<p className='mt-2 text-[10px] text-red-400 px-4'>
+							<p
+								id='auth-email-error'
+								role='alert'
+								className='mt-2 text-[11px] text-red-300 px-4'>
 								{errors.email}
 							</p>
 						)}
 					</div>
 
 					<div>
+						<label htmlFor='auth-password' className='sr-only'>
+							Password
+						</label>
 						<div className='relative group'>
 							<input
+								id='auth-password'
+								name='password'
 								type={showPassword ? "text" : "password"}
+								autoComplete={isLogin ? "current-password" : "new-password"}
 								placeholder='Password'
 								value={form.password}
+								aria-invalid={Boolean(errors.password)}
+								aria-describedby={
+									errors.password ? "auth-password-error" : undefined
+								}
 								onChange={(e) => {
 									updateField("password", e.target.value);
 									validateField("password", e.target.value);
 								}}
-								className='w-full bg-white/5 border border-white/10 rounded-full py-4 px-12 text-xs md:text-sm text-white outline-none focus:border-teal-500/50 focus:bg-white/10 transition-all duration-300 placeholder:text-white/20'
+								className='w-full bg-white/5 border border-white/10 rounded-full py-4 px-12 text-xs md:text-sm text-white outline-none focus:border-teal-500/50 focus:bg-white/10 transition-all duration-300 placeholder:text-white/40'
 							/>
-							<IoLockClosedOutline className='absolute left-4 top-1/2 -translate-y-1/2 text-white/30 text-base md:text-lg group-focus-within:text-teal-500 transition-colors' />
+							<IoLockClosedOutline
+								aria-hidden='true'
+								className='absolute left-4 top-1/2 -translate-y-1/2 text-white/40 text-base md:text-lg group-focus-within:text-teal-400 transition-colors'
+							/>
 							<button
 								type='button'
 								onClick={() => setShowPassword(!showPassword)}
-								className='absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white transition-colors cursor-pointer'>
-								{showPassword ? <IoEyeOffOutline /> : <IoEyeOutline />}
+								aria-label={showPassword ? "Hide password" : "Show password"}
+								aria-pressed={showPassword}
+								className='absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-white/40 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+								{showPassword ? (
+									<IoEyeOffOutline aria-hidden='true' />
+								) : (
+									<IoEyeOutline aria-hidden='true' />
+								)}
 							</button>
 						</div>
 						{errors.password && (
-							<p className='mt-2 text-[10px] text-red-400 px-4'>
+							<p
+								id='auth-password-error'
+								role='alert'
+								className='mt-2 text-[11px] text-red-300 px-4'>
 								{errors.password}
 							</p>
 						)}
@@ -268,7 +325,7 @@ const AuthScreen = () => {
 
 				<div className='flex items-center my-6 md:my-8 gap-4'>
 					<div className='h-px bg-white/10 flex-1' />
-					<span className='text-[8px] md:text-[10px] text-white/20 uppercase tracking-widest'>
+					<span className='text-[10px] text-white/45 uppercase tracking-widest'>
 						Or continue with
 					</span>
 					<div className='h-px bg-white/10 flex-1' />
@@ -277,19 +334,35 @@ const AuthScreen = () => {
 				{/* Social Logins */}
 				<div className='flex gap-4'>
 					<button
+						type='button'
 						onClick={async () => {
 							const res = await signInWithGoogle();
 							if (!res.success) toast.error(String(res.error));
 						}}
 						className='flex-1 flex items-center justify-center gap-2 py-3 bg-white/5 border border-white/10 rounded-full threed-effect hover:bg-teal-500/30 transition-all duration-500 ease-in-out cursor-pointer active:scale-95 text-sm md:text-base'>
-						<FaGoogle className='text-white' />
+						<FaGoogle aria-hidden='true' className='text-white' />
 						<span className='text-xs md:text-sm font-medium'>Google</span>
 					</button>
 				</div>
 
-				<p className='text-center mt-7 text-white/40 text-[10px] md:text-xs'>
+				<button
+					type='button'
+					onClick={() => void startDemo()}
+					disabled={isStartingDemo}
+					className='mt-4 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-dashed border-teal-300/50 bg-teal-500/[0.06] px-4 py-3 text-xs font-semibold text-teal-100 transition-all duration-300 hover:bg-teal-500/15 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 md:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+					{isStartingDemo && (
+						<span className='h-3.5 w-3.5 animate-spin rounded-full border-2 border-teal-100/30 border-t-teal-100' />
+					)}
+					{isStartingDemo ? "Opening demo…" : "Try the demo — no account needed"}
+				</button>
+				<p className='mt-2 text-center text-[11px] text-white/55'>
+					Pre-loaded with a curated watchlist. No signup required.
+				</p>
+
+				<p className='text-center mt-7 text-white/60 text-[11px] md:text-xs'>
 					{isLogin ? "Don't have an account?" : "Already a member?"}
 					<button
+						type='button'
 						onClick={() => {
 							if (isLogin) {
 								navigate("/signup");

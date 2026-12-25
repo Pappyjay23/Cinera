@@ -8,7 +8,11 @@ const Logo = () => {
 			<div className='flex items-center gap-1.5'>
 				<img
 					src={"/logo.png"}
-					alt='Logo'
+					alt=''
+					aria-hidden='true'
+					width={36}
+					height={36}
+					decoding='async'
 					className='w-7 md:w-9 h-7 md:h-9 rounded-full border border-white/10 bg-teal-900 p-0.75 threed-effect'
 				/>
 				<p className='text-[0.8rem] md:text-[1rem] lowercase font-plus-jakarta tracking-tight font-bold drop-shadow-[0_2px_1px_rgba(0,0,0,0.8)] [text-shadow:0px_1px_0px_rgba(255,255,255,0.4)]'>

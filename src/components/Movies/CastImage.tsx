@@ -2,7 +2,7 @@ import { getTmdbImage } from "@/utils/tmdb";
 import { useState } from "react";
 import { LuUser } from "react-icons/lu";
 
-const CastImage = ({ path, name }: { path: string | null; name: string }) => {
+const CastImage = ({ path }: { path: string | null }) => {
 	const [isError, setIsError] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
 
@@ -29,8 +29,11 @@ const CastImage = ({ path, name }: { path: string | null; name: string }) => {
 			)}
 
 			<img
-				src={getTmdbImage(path, "small")}
-				alt={name}
+				src={getTmdbImage(path, "tiny")}
+				alt=''
+				aria-hidden='true'
+				loading='lazy'
+				decoding='async'
 				onLoad={() => setIsLoading(false)}
 				onError={() => {
 					setIsError(true);

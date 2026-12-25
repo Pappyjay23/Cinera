@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { UserAuth } from "@/context/AuthContext";
 import LoadingScreen from "@/screens/Loading/Loading";
+import { setReturnTo } from "@/utils/authRedirect";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 	const { session, isLoadingSession } = UserAuth();
@@ -11,7 +12,8 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 	}
 
 	if (!session) {
-		return <Navigate to='/login' replace state={{ from: location.pathname }} />;
+		setReturnTo(location.pathname);
+		return <Navigate to='/login' replace />;
 	}
 
 	return <>{children}</>;

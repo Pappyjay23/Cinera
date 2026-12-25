@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /watchlist
+Disallow: /login
+Disallow: /signup
+Disallow: /auth/
+
+Sitemap: https://cinera-vp.vercel.app/sitemap.xml

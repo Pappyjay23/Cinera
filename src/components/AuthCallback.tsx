@@ -1,5 +1,6 @@
 import { UserAuth } from "@/context/AuthContext";
 import LoadingScreen from "@/screens/Loading/Loading";
+import { clearReturnTo, getReturnTo } from "@/utils/authRedirect";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -12,11 +13,11 @@ const AuthCallback = () => {
 			return;
 		}
 
-		const returnTo = sessionStorage.getItem("returnTo") || "/";
+		const returnTo = getReturnTo("/");
 
 		if (session) {
 			navigate(returnTo, { replace: true });
-			sessionStorage.removeItem("returnTo");
+			clearReturnTo();
 		} else {
 			navigate("/login", { replace: true });
 		}

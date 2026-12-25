@@ -1,5 +1,5 @@
+import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router-dom";
-import TrailerModal from "@/components/shared/TrailerModal";
 import { UseAppContext } from "@/context/AppCinemaContext";
 import useNetworkStatus from "@/hooks/useNetworkStatus";
 import type { AppRoute } from "@/routes";
@@ -7,6 +7,9 @@ import routes from "@/routes";
 import OfflineScreen from "@/screens/Offline/Offline";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import GuestOnlyRoute from "@/components/GuestOnlyRoute";
+import LoadingScreen from "@/screens/Loading/Loading";
+
+const TrailerModal = lazy(() => import("@/components/shared/TrailerModal"));
 
 const wrapElement = (route: AppRoute) => {
 	if (route.protected) {
@@ -36,20 +39,26 @@ const renderRoute = (route: AppRoute) => {
 
 const App = () => {
 	const { isOnline } = useNetworkStatus();
-	const { showTrailerModal, setShowTrailerModal, trailer } = UseAppContext();
+	const { trailerTarget, closeTrailer } = UseAppContext();
 
 	if (!isOnline) {
 		return <OfflineScreen />;
 	}
+
 	return (
 		<div className='relative min-h-svh'>
-			<TrailerModal
-				isOpen={showTrailerModal}
-				onClose={() => setShowTrailerModal(false)}
-				trailerUrl={trailer?.url || ""}
-				trailerTitle={trailer?.title || ""}
-			/>
-			<Routes>{routes.map((r) => renderRoute(r))}</Routes>
+			{trailerTarget && (
+				<Suspense fallback={null}>
+					<TrailerModal
+						key={`${trailerTarget.mediaType}:${trailerTarget.id}`}
+						target={trailerTarget}
+						onClose={closeTrailer}
+					/>
+				</Suspense>
+			)}
+			<Suspense fallback={<LoadingScreen />}>
+				<Routes>{routes.map((r) => renderRoute(r))}</Routes>
+			</Suspense>
 		</div>
 	);
 };

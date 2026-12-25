@@ -1,4 +1,5 @@
 import { supabase } from "@/utils/supabase/supabaseClient";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "@/utils/demo";
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useState } from "react";
 import { z } from "zod";
@@ -20,6 +21,8 @@ type AuthResult<T = unknown> =
 interface AuthContextType {
 	signUpWithEmail: (creds: Credentials) => Promise<AuthResult>;
 	signInWithEmail: (creds: Credentials) => Promise<AuthResult>;
+	/** One-click sign-in into the seeded public showcase account. */
+	signInWithDemo: () => Promise<AuthResult>;
 	signInWithGoogle: () => Promise<AuthResult>;
 	signOut: () => Promise<void>;
 	session: Session | null;
@@ -129,6 +132,29 @@ export const AuthContextProvider = ({
 		}
 	};
 
+	const signInWithDemo = async (): Promise<AuthResult> => {
+		try {
+			const { data, error } = await supabase.auth.signInWithPassword({
+				email: DEMO_EMAIL,
+				password: DEMO_PASSWORD,
+			});
+
+			if (error) {
+				console.error("Demo sign-in error:", error);
+				return { success: false, error: error.message ?? String(error) };
+			}
+
+			localStorage.setItem("provider", "email");
+			return { success: true, data };
+		} catch (err: unknown) {
+			console.error("Unexpected demo sign-in error:", err);
+			return {
+				success: false,
+				error: "Could not start the demo. Please try again.",
+			};
+		}
+	};
+
 	// Sign out
 	const signOut = async () => {
 		const { error } = await supabase.auth.signOut();
@@ -180,6 +206,7 @@ export const AuthContextProvider = ({
 	const values = {
 		signUpWithEmail,
 		signInWithEmail,
+		signInWithDemo,
 		session,
 		signOut,
 		signInWithGoogle,
