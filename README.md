@@ -53,12 +53,32 @@ npm install
 ```
 
 ### Environment Setup
-Create a ```.env``` file in the root directory and add your credentials:
+Create a `.env` file in the root directory (see `.env.example`) and add your credentials:
 
 ```bash
 VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_ANON_KEY=your_supabase_key
 VITE_TMDB_READ_ACCESS_TOKEN=your_tmdb_token
+VITE_TMDB_BASE_URL=https://api.themoviedb.org/3
+VITE_TMDB_IMAGE_BASE_URL=https://image.tmdb.org/t/p
+```
+
+### Database Setup (Watchlist 2.0 + demo account)
+
+Apply the SQL files in order using the Supabase SQL Editor:
+
+1. `supabase/migrations/20261225000000_watchlist_v2_foundation.sql` — creates `watchlist_items`, RLS policies, and backfills existing bookmarks.
+2. `supabase/seed.sql` — creates the public demo account and its curated watchlist.
+
+> Keep `supabase/migrations/20261225000100_drop_legacy_bookmarks.sql` unapplied until the Watchlist 2.0 frontend is deployed, so the currently deployed site keeps working.
+
+### One-click demo
+
+The **Try demo** button on the home navbar and auth screen signs into the seeded showcase account and resets its watchlist:
+
+```text
+Email:    demo@cinera.app
+Password: CineraDemo!2026
 ```
 
 ### Run

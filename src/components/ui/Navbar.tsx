@@ -6,11 +6,15 @@ import { Link } from "react-router-dom";
 import { IoBookmark } from "react-icons/io5";
 import { LuLogOut } from "react-icons/lu";
 import { UserAuth } from "@/context/AuthContext";
+import { useDemoLogin } from "@/hooks/useDemoLogin";
+import { isDemoUser } from "@/utils/demo";
 
 const Navbar = () => {
 	const { session, signOut, user } = UserAuth();
+	const { startDemo, isStartingDemo } = useDemoLogin();
 
 	const isLoggedIn = !!session;
+	const isDemo = isDemoUser(session?.user.email);
 
 	const [showDropdown, setShowDropdown] = useState(false);
 	const dropDownRef = useRef<HTMLDivElement>(null);
@@ -84,22 +88,32 @@ const Navbar = () => {
 
 			<div className='relative'>
 				{!isLoggedIn ? (
-					/* LOGGED OUT STATE: The Pill */
+					/* LOGGED OUT STATE: Sign in + one-click demo */
 					<div className='flex items-center gap-1 md:gap-2 p-1 bg-white/5 border border-white/10 rounded-full shadow-[inset_0px_1px_2px_rgba(255,255,255,0.15),0px_2px_8px_rgba(0,0,0,0.15)]'>
 						<Link
 							to='/login'
-							className='px-4 py-1.5 text-[10px] rounded-full border border-white/5 hover:bg-white/10 threed-effect cursor-pointer transition-all duration-300 ease-in-out active:scale-95'>
+							className='px-3 md:px-4 py-1.5 text-[10px] rounded-full border border-white/5 hover:bg-white/10 threed-effect cursor-pointer transition-all duration-300 ease-in-out active:scale-95'>
 							Sign in
 						</Link>
-						<Link
-							to='/signup'
-							className='px-4 py-1.5 text-[10px] bg-teal-600 rounded-full shadow-lg shadow-teal-900/20 threed-effect cursor-pointer transition-all duration-300 ease-in-out active:scale-95'>
-							Sign up
-						</Link>
+						<button
+							type='button'
+							onClick={() => void startDemo()}
+							disabled={isStartingDemo}
+							className='flex min-h-7 items-center gap-1.5 px-3 md:px-4 py-1.5 text-[10px] font-medium bg-teal-600 rounded-full shadow-lg shadow-teal-900/20 threed-effect cursor-pointer transition-all duration-300 ease-in-out hover:bg-teal-500 active:scale-95 disabled:cursor-wait disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+							{isStartingDemo && (
+								<span className='h-2.5 w-2.5 animate-spin rounded-full border-2 border-white/30 border-t-white' />
+							)}
+							{isStartingDemo ? "Opening…" : "Try demo"}
+						</button>
 					</div>
 				) : (
 					/* LOGGED IN STATE: The Orbit */
 					<div className='flex items-center gap-3'>
+						{isDemo && (
+							<span className='rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-amber-200'>
+								Demo
+							</span>
+						)}
 						<div
 							ref={profileRef}
 							onClick={(e) => {
@@ -127,7 +141,7 @@ const Navbar = () => {
 							}`}>
 							<div className='px-3 py-2 mb-1 border-bottom border-white/5'>
 								<p className='text-[10px] text-white/50 uppercase tracking-widest'>
-									Account
+									{isDemo ? "Demo account" : "Account"}
 								</p>
 								<p className='text-xs font-medium text-white truncate'>
 									{user?.full_name || user?.first_name || "New User"}

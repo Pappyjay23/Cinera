@@ -1,13 +1,27 @@
 import { movieService } from "@/api/movieService";
-import { UseAppContext, type MovieData } from "@/context/AppCinemaContext";
+import { UserAuth } from "@/context/AuthContext";
+import { UseAppContext } from "@/context/AppCinemaContext";
+import { useAddToWatchlist, useWatchlist } from "@/hooks/useWatchlist";
+import type {
+	MediaSnapshot,
+	MediaType,
+	WatchlistItem,
+} from "@/types/watchlist";
+import { watchlistItemKey } from "@/types/watchlist";
+import { setReturnTo } from "@/utils/authRedirect";
+import { WATCHLIST_STATUS_META } from "@/utils/watchlist";
+import WatchlistEditorSheet from "@/components/watchlist/WatchlistEditorSheet";
 import { useState } from "react";
-import { BsTrashFill } from "react-icons/bs";
 import { FaPlay, FaPlus } from "react-icons/fa";
-import { IoCheckmarkDoneSharp, IoFilmOutline, IoStar } from "react-icons/io5";
+import {
+	IoCheckmarkDoneSharp,
+	IoFilmOutline,
+	IoPencil,
+	IoStar,
+} from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import MovieCardSkeleton from "./MovieCardSkeleton";
-import { UserAuth } from "@/context/AuthContext";
 
 interface MovieCardProps {
 	title: string;
@@ -16,9 +30,9 @@ interface MovieCardProps {
 	hoverImage: string;
 	genre: string;
 	size?: "sm" | "lg";
-	mediaType?: "movie" | "tv";
+	mediaType?: MediaType;
 	type?: string;
-	id?: number;
+	id: number;
 	rating: string;
 }
 
@@ -34,19 +48,33 @@ const MovieCard = ({
 	mediaType = "movie",
 	rating,
 }: MovieCardProps) => {
-	const {
-		setShowTrailerModal,
-		setTrailer,
-		handleAddToWatchlist,
-		handleRemoveFromWatchlist,
-		bookmarks,
-	} = UseAppContext();
+	const { setShowTrailerModal, setTrailer } = UseAppContext();
 	const { session } = UserAuth();
 	const isLoggedIn = !!session;
 
+	const { data: watchlist = [] } = useWatchlist();
+	const addMutation = useAddToWatchlist();
+
 	const [imgError, setImgError] = useState(false);
 	const [isImageLoading, setIsImageLoading] = useState(true);
+	const [editorItem, setEditorItem] = useState<WatchlistItem | null>(null);
 	const navigate = useNavigate();
+
+	const watchlistItem = watchlist.find(
+		(movie) => movie.mediaType === mediaType && movie.id === id,
+	);
+	const isBookmarked = Boolean(watchlistItem);
+
+	const snapshot: MediaSnapshot = {
+		id,
+		mediaType,
+		title,
+		year,
+		image,
+		hoverImage,
+		genre,
+		rating,
+	};
 
 	const handlePlayTrailer = async (movieId: string) => {
 		if (!movieId || !mediaType) return;
@@ -67,31 +95,38 @@ const MovieCard = ({
 		}
 	};
 
-	const handleAdd = () => {
-		if (isLoggedIn) {
-			handleAddToWatchlist(watchlistDetails);
+	const handleAdd = async () => {
+		if (!isLoggedIn) {
+			setReturnTo(window.location.pathname);
+			toast.info("Sign in or try the demo to save titles");
+			navigate("/login");
+			return;
+		}
 
+		if (isBookmarked || addMutation.isPending) return;
+
+		try {
+			await addMutation.mutateAsync({
+				...snapshot,
+				status: "want_to_watch",
+			});
 			toast.success("Added to Watchlist", {
-				description: `${title} has been added to your library.`,
+				description: `${title} saved as Want to Watch.`,
 				action: {
 					label: "View",
 					onClick: () => navigate("/watchlist"),
 				},
 			});
-		} else {
-			sessionStorage.setItem("returnTo", location.pathname);
-
-			toast.info("Please login to add to watchlist");
-			setTimeout(() => navigate("/login"), 300);
+		} catch (error) {
+			console.error("Failed to add to watchlist:", error);
+			toast.error("Couldn't add to Watchlist", {
+				description: "Please try again.",
+			});
 		}
 	};
 
-	const handleRemove = () => {
-		handleRemoveFromWatchlist(id!);
-
-		toast.info("Removed from Watchlist", {
-			description: `${title} has been removed from your library.`,
-		});
+	const handleManage = () => {
+		if (watchlistItem) setEditorItem(watchlistItem);
 	};
 
 	const dimensions =
@@ -115,157 +150,194 @@ const MovieCard = ({
 		</div>
 	);
 
-	const watchlistDetails: MovieData = {
-		title,
-		year,
-		image,
-		hoverImage,
-		genre,
-		size: "lg",
-		mediaType,
-		type: "watchlist",
-		id,
-		rating,
-	};
-
-	const isBookmarked = bookmarks.some((movie) => movie.id === id);
+	const statusMeta = watchlistItem
+		? WATCHLIST_STATUS_META[watchlistItem.status]
+		: null;
 
 	return (
-		<div
-			className={`relative ${dimensions} shrink-0 rounded-2xl overflow-hidden cursor-pointer bg-[#053330] shadow-xl group border ${
-				imgError ? "border-white/10" : "border-white/30"
-			} transition-all duration-700 ease-in-out transform-gpu active:[&:not(:has(button:hover))]:scale-95`}>
-			{isImageLoading && !imgError && (
-				<div className='absolute inset-0 z-40 bg-slate-900 overflow-hidden'>
-					<MovieCardSkeleton size={size} />
-				</div>
-			)}
+		<>
+			<div
+				className={`relative ${dimensions} shrink-0 rounded-2xl overflow-hidden cursor-pointer bg-[#053330] shadow-xl group border ${
+					imgError ? "border-white/10" : "border-white/30"
+				} transition-all duration-700 ease-in-out transform-gpu active:[&:not(:has(button:hover))]:scale-95`}>
+				{isImageLoading && !imgError && (
+					<div className='absolute inset-0 z-40 bg-slate-900 overflow-hidden'>
+						<MovieCardSkeleton size={size} />
+					</div>
+				)}
 
-			{!image || imgError ? (
-				Placeholder
-			) : (
-				<>
-					<img
-						src={image}
-						alt={title}
-						onLoad={() => setIsImageLoading(false)}
-						onError={() => {
-							setImgError(true);
-							setIsImageLoading(false);
-						}}
-						className={`absolute inset-0 w-full h-full object-cover will-change-transform transition-all duration-700 ease-in-out group-hover:scale-110 
-                        ${
-													isImageLoading
-														? "opacity-0"
-														: "opacity-100 group-hover:opacity-0"
-												}`}
-					/>
-					<img
-						src={hoverImage || image}
-						alt={title}
-						className='absolute inset-0 w-full h-full object-cover will-change-transform opacity-0 group-hover:opacity-100 transition-all duration-700 ease-in-out group-hover:scale-110'
-					/>
-				</>
-			)}
+				{!image || imgError ? (
+					Placeholder
+				) : (
+					<>
+						<img
+							src={image}
+							alt={title}
+							onLoad={() => setIsImageLoading(false)}
+							onError={() => {
+								setImgError(true);
+								setIsImageLoading(false);
+							}}
+							className={`absolute inset-0 w-full h-full object-cover will-change-transform transition-all duration-700 ease-in-out group-hover:scale-110 ${
+								isImageLoading
+									? "opacity-0"
+									: "opacity-100 group-hover:opacity-0"
+							}`}
+						/>
+						<img
+							src={hoverImage || image}
+							alt={title}
+							className='absolute inset-0 w-full h-full object-cover will-change-transform opacity-0 group-hover:opacity-100 transition-all duration-700 ease-in-out group-hover:scale-110'
+						/>
+					</>
+				)}
 
-			{/* Premium Scrim (Bottom Gradient) */}
-			<div className='absolute inset-0 bg-linear-to-b from-transparent via-black/60 to-black z-10' />
+				{/* Premium Scrim (Bottom Gradient) */}
+				<div className='absolute inset-0 bg-linear-to-b from-transparent via-black/60 to-black z-10' />
 
-			{/* Hover Overlay Content */}
-			<div className='absolute inset-0 lg:bg-black/40 lg:backdrop-blur-[1px] z-20 transition-all duration-700 ease-in-out group-hover:opacity-100 opacity-100 lg:opacity-0'>
-				<div className='absolute top-4 right-4 flex gap-2'>
-					{type === "watchlist" ? (
-						<>
-							<button
-								onClick={(e) => {
-									e.preventDefault();
-									e.stopPropagation();
-									handlePlayTrailer(String(id));
-								}}
-								className='transform-gpu p-2 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center'>
-								<FaPlay className='text-[6px] md:text-[8px]' />
-							</button>
-							<button
-								onClick={(e) => {
-									e.preventDefault();
-									e.stopPropagation();
-									handleRemove();
-								}}
-								className='transform-gpu p-2 bg-red-500 lg:bg-white/10 threed-effect hover:bg-red-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center'>
-								<BsTrashFill className='text-[8px] md:text-[10px]' />
-							</button>
-						</>
-					) : (
-						<>
-							{isBookmarked ? (
+				{/* Hover Overlay Content */}
+				<div className='absolute inset-0 lg:bg-black/40 lg:backdrop-blur-[1px] z-20 transition-all duration-700 ease-in-out group-hover:opacity-100 opacity-100 lg:opacity-0'>
+					<div className='absolute top-4 right-4 flex gap-2'>
+						{type === "watchlist" ? (
+							<>
 								<button
+									type='button'
 									onClick={(e) => {
 										e.preventDefault();
 										e.stopPropagation();
-										handleRemove();
+										handleManage();
 									}}
-									className='transform-gpu p-2 bg-teal-500/50 threed-effect backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center'>
-									<IoCheckmarkDoneSharp className='text-[10px] md:text-[12px]' />
+									aria-label={`Edit ${title} in watchlist`}
+									className='transform-gpu p-2 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+									<IoPencil aria-hidden='true' className='text-[10px] md:text-[11px]' />
 								</button>
-							) : (
 								<button
+									type='button'
 									onClick={(e) => {
 										e.preventDefault();
 										e.stopPropagation();
-										handleAdd();
+										handlePlayTrailer(String(id));
 									}}
-									className='transform-gpu p-2 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center'>
-									<FaPlus className='text-[6px] md:text-[8px]' />
+									aria-label={`Play trailer for ${title}`}
+									className='transform-gpu p-2 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+									<FaPlay aria-hidden='true' className='text-[6px] md:text-[8px]' />
 								</button>
-							)}
-							<button
-								onClick={(e) => {
-									e.preventDefault();
-									e.stopPropagation();
-									handlePlayTrailer(String(id));
-								}}
-								className='transform-gpu p-1 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center'>
-								<FaPlay className='text-[6px] md:text-[8px]' />
-							</button>
-						</>
-					)}
+							</>
+						) : (
+							<>
+								{isBookmarked ? (
+									<button
+										type='button'
+										onClick={(e) => {
+											e.preventDefault();
+											e.stopPropagation();
+											handleManage();
+										}}
+										aria-label={`Manage ${title} in watchlist${
+											statusMeta ? ` (${statusMeta.label})` : ""
+										}`}
+										className='transform-gpu p-2 bg-teal-500 hover:bg-teal-400 threed-effect backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+										<IoCheckmarkDoneSharp
+											aria-hidden='true'
+											className='text-[10px] md:text-[12px]'
+										/>
+									</button>
+								) : (
+									<button
+										type='button'
+										onClick={(e) => {
+											e.preventDefault();
+											e.stopPropagation();
+											void handleAdd();
+										}}
+										disabled={addMutation.isPending}
+										aria-label={`Add ${title} to watchlist`}
+										className='transform-gpu p-2 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center disabled:cursor-wait disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+										{addMutation.isPending ? (
+											<span className='h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white' />
+										) : (
+											<FaPlus aria-hidden='true' className='text-[6px] md:text-[8px]' />
+										)}
+									</button>
+								)}
+								<button
+									type='button'
+									onClick={(e) => {
+										e.preventDefault();
+										e.stopPropagation();
+										handlePlayTrailer(String(id));
+									}}
+									aria-label={`Play trailer for ${title}`}
+									className='transform-gpu p-1 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+									<FaPlay aria-hidden='true' className='text-[6px] md:text-[8px]' />
+								</button>
+							</>
+						)}
+					</div>
 				</div>
-			</div>
 
-			<div className='absolute bottom-0 left-0 w-full p-5 z-30'>
-				<span
-					className={`px-2 py-0.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-[8px] capitalize tracking-wide font-normal text-teal-400 select-none`}>
-					{genre}
-				</span>
-				<h3
-					className={`my-2 ${
-						size === "sm" ? "text-[10px] md:text-xs" : "text-[10px] md:text-sm"
-					} font-light text-white leading-tight`}>
-					{title}
-				</h3>
-				<div
-					className={`flex items-center gap-2 flex-wrap mt-1 ${
-						size === "sm"
-							? "text-[8px] md:text-[10px]"
-							: "text-[8px] md:text-xs"
-					}`}>
-					<span className='text-white'>{year}</span>
-					<span className='w-1 h-1 bg-white/30 rounded-full' />
-					{mediaType && (
-						<>
-							<span className='text-teal-500 font-medium flex items-center gap-1'>
-								{mediaType === "tv" ? "Tv Series" : "Movie"}
+				<div className='absolute bottom-0 left-0 w-full p-5 z-30'>
+					<div className='flex flex-wrap items-center gap-1.5'>
+						{watchlistItem && statusMeta && (
+							<span
+								className={`px-2 py-0.5 backdrop-blur-md border rounded-full text-[8px] font-semibold tracking-wide flex items-center gap-1 select-none ${statusMeta.badgeClass}`}>
+								<span
+									aria-hidden='true'
+									className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}
+								/>
+								{statusMeta.label}
 							</span>
-							<span className='w-1 h-1 bg-white/30 rounded-full' />
-						</>
-					)}
-					<span className='text-white font-medium flex items-center gap-1'>
-						<IoStar className='text-[10px] text-orange-500' />{" "}
-						<span className='flex items-center'>{rating}</span>
-					</span>
+						)}
+						<span
+							className={`px-2 py-0.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-[8px] capitalize tracking-wide font-normal text-teal-400 select-none`}>
+							{genre}
+						</span>
+					</div>
+					<h3
+						className={`my-2 ${
+							size === "sm" ? "text-[10px] md:text-xs" : "text-[10px] md:text-sm"
+						} font-light text-white leading-tight`}>
+						{title}
+					</h3>
+					<div
+						className={`flex items-center gap-2 flex-wrap mt-1 ${
+							size === "sm"
+								? "text-[8px] md:text-[10px]"
+								: "text-[8px] md:text-xs"
+						}`}>
+						<span className='text-white'>{year}</span>
+						<span className='w-1 h-1 bg-white/30 rounded-full' />
+						{mediaType && (
+							<>
+								<span className='text-teal-500 font-medium flex items-center gap-1'>
+									{mediaType === "tv" ? "Tv Series" : "Movie"}
+								</span>
+								<span className='w-1 h-1 bg-white/30 rounded-full' />
+							</>
+						)}
+						{watchlistItem?.userRating ? (
+							<span className='text-amber-300 font-semibold flex items-center gap-1'>
+								<IoStar aria-hidden='true' className='text-[10px] text-amber-400' />
+								{watchlistItem.userRating}/5
+							</span>
+						) : (
+							<span className='text-white font-medium flex items-center gap-1'>
+								<IoStar aria-hidden='true' className='text-[10px] text-orange-500' />{" "}
+								<span className='flex items-center'>{rating}</span>
+							</span>
+						)}
+					</div>
 				</div>
 			</div>
-		</div>
+
+			{editorItem && (
+				<WatchlistEditorSheet
+					key={watchlistItemKey(editorItem.mediaType, editorItem.id)}
+					item={editorItem}
+					onClose={() => setEditorItem(null)}
+				/>
+			)}
+		</>
 	);
 };
 

@@ -1,5 +1,7 @@
 import Logo from "@/components/ui/Logo";
 import { UserAuth } from "@/context/AuthContext";
+import { useDemoLogin } from "@/hooks/useDemoLogin";
+import { clearReturnTo, getReturnTo } from "@/utils/authRedirect";
 import { useEffect, useState } from "react";
 import { FaGoogle } from "react-icons/fa";
 import {
@@ -14,6 +16,7 @@ import z from "zod";
 
 const AuthScreen = () => {
 	const { signInWithEmail, signUpWithEmail, signInWithGoogle } = UserAuth();
+	const { startDemo, isStartingDemo } = useDemoLogin();
 
 	const pathname = window.location.pathname;
 
@@ -35,7 +38,6 @@ const AuthScreen = () => {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const navigate = useNavigate();
-	const returnTo = sessionStorage.getItem("returnTo") || "/";
 
 	const baseAuthSchema = {
 		email: z.email("Please enter a valid email"),
@@ -97,6 +99,7 @@ const AuthScreen = () => {
 			return;
 		}
 
+		const destination = getReturnTo("/");
 		setIsSubmitting(true);
 
 		try {
@@ -106,15 +109,13 @@ const AuthScreen = () => {
 					password: form.password,
 				});
 
-				console.log("res", res);
-
 				if (!res.success) {
 					toast.error(String(res.error));
 					return;
 				}
 
-				navigate(returnTo, { replace: true });
-				setTimeout(() => sessionStorage.removeItem("returnTo"), 700);
+				navigate(destination, { replace: true });
+				clearReturnTo();
 			} else {
 				const [firstName, ...rest] = form.fullName.trim().split(" ");
 				const lastName = rest.join(" ");
@@ -133,8 +134,8 @@ const AuthScreen = () => {
 					return;
 				}
 
-				navigate(returnTo, { replace: true });
-				setTimeout(() => sessionStorage.removeItem("returnTo"), 700);
+				navigate(destination, { replace: true });
+				clearReturnTo();
 			}
 		} finally {
 			setIsSubmitting(false);
@@ -277,6 +278,7 @@ const AuthScreen = () => {
 				{/* Social Logins */}
 				<div className='flex gap-4'>
 					<button
+						type='button'
 						onClick={async () => {
 							const res = await signInWithGoogle();
 							if (!res.success) toast.error(String(res.error));
@@ -286,6 +288,20 @@ const AuthScreen = () => {
 						<span className='text-xs md:text-sm font-medium'>Google</span>
 					</button>
 				</div>
+
+				<button
+					type='button'
+					onClick={() => void startDemo()}
+					disabled={isStartingDemo}
+					className='mt-4 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-dashed border-teal-300/50 bg-teal-500/[0.06] px-4 py-3 text-xs font-semibold text-teal-100 transition-all duration-300 hover:bg-teal-500/15 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 md:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+					{isStartingDemo && (
+						<span className='h-3.5 w-3.5 animate-spin rounded-full border-2 border-teal-100/30 border-t-teal-100' />
+					)}
+					{isStartingDemo ? "Opening demo…" : "Try the demo — no account needed"}
+				</button>
+				<p className='mt-2 text-center text-[10px] text-white/35'>
+					Pre-loaded with a curated watchlist. No signup required.
+				</p>
 
 				<p className='text-center mt-7 text-white/40 text-[10px] md:text-xs'>
 					{isLogin ? "Don't have an account?" : "Already a member?"}
