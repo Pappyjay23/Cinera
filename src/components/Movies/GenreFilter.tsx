@@ -68,8 +68,11 @@ const GenreFilter = ({
 				<h2 className='text-base font-medium text-white/90'>Find Your Pick</h2>
 
 				<button
+					type='button'
 					onClick={() => setIsOpen(!isOpen)}
-					className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs transition-all duration-500 cursor-pointer active:scale-95 border ${
+					aria-expanded={isOpen}
+					aria-controls='genre-filter-panel'
+					className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs transition-all duration-500 cursor-pointer active:scale-95 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${
 						isOpen || selectedGenres.length > 0
 							? "bg-teal-500 border-teal-400 text-white"
 							: "bg-white/5 border-white/10 text-white/60 hover:bg-white/10"
@@ -90,6 +93,9 @@ const GenreFilter = ({
 			</div>
 
 			<div
+				id='genre-filter-panel'
+				aria-hidden={!isOpen}
+				inert={!isOpen}
 				className={`grid transition-all duration-500 ease-in-out overflow-hidden ${
 					isOpen
 						? "grid-rows-[1fr] opacity-100 mt-2"

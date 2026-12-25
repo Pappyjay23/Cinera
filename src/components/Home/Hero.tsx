@@ -1,4 +1,5 @@
 import { UseAppContext } from "@/context/AppCinemaContext";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useTrendingMovies, type MovieData } from "@/hooks/useMovies";
 import { formatReadableDate } from "@/utils";
 import { getTmdbImage } from "@/utils/tmdb";
@@ -25,6 +26,7 @@ const Hero = () => {
 	} = UseAppContext();
 
 	const textContainerRef = useRef<HTMLDivElement>(null);
+	const prefersReducedMotion = usePrefersReducedMotion();
 
 	const { data, isError, refetch } = useTrendingMovies();
 
@@ -53,50 +55,68 @@ const Hero = () => {
 		}
 	}, [data, setHeroMovies, heroMovies.length]);
 
-	useGSAP(() => {
-		if (!textContainerRef.current) return;
+	useGSAP(
+		() => {
+			if (!textContainerRef.current || prefersReducedMotion) return;
 
-		const tl = gsap.timeline();
+			const tl = gsap.timeline();
 
-		tl.fromTo(
-			textContainerRef.current.children,
-			{
-				opacity: 0,
-				y: 20,
-				filter: "blur(10px)",
-			},
-			{
-				opacity: 1,
-				y: 0,
-				filter: "blur(0px)",
-				duration: 0.8,
-				stagger: 0.1,
-				ease: "power3.out",
-			},
-		);
-	}, [activeMovie?.id]);
+			tl.fromTo(
+				textContainerRef.current.children,
+				{
+					opacity: 0,
+					y: 20,
+					filter: "blur(10px)",
+				},
+				{
+					opacity: 1,
+					y: 0,
+					filter: "blur(0px)",
+					duration: 0.8,
+					stagger: 0.1,
+					ease: "power3.out",
+				},
+			);
+		},
+		[activeMovie?.id, prefersReducedMotion],
+	);
 
-	useGSAP(() => {
-		if (!textContainerRef.current) return;
+	useGSAP(
+		() => {
+			if (!textContainerRef.current || prefersReducedMotion) return;
 
-		if (isTransitioning) {
-			// Fade OUT when the transition starts
-			gsap.to(textContainerRef.current.children, {
-				opacity: 0,
-				y: -20,
-				filter: "blur(10px)",
-				duration: 0.3,
-				ease: "power2.in",
-			});
-		}
-	}, [isTransitioning]);
+			if (isTransitioning) {
+				// Fade OUT when the transition starts
+				gsap.to(textContainerRef.current.children, {
+					opacity: 0,
+					y: -20,
+					filter: "blur(10px)",
+					duration: 0.3,
+					ease: "power2.in",
+				});
+			}
+		},
+		[isTransitioning, prefersReducedMotion],
+	);
 
-	// Auto-rotate (premium feel) — paused while a trailer is open.
+	// Auto-rotate (premium feel) — paused while a trailer is open or motion is reduced.
 	useEffect(() => {
-		if (heroMovies.length === 0 || trailerTarget) return;
+		if (
+			heroMovies.length === 0 ||
+			trailerTarget ||
+			prefersReducedMotion
+		)
+			return;
 		const timer = setInterval(handleNext, 10000);
 		return () => clearInterval(timer);
-	}, [heroMovies.length, handleNext, trailerTarget]);
+	}, [heroMovies.length, handleNext, trailerTarget, prefersReducedMotion]);
+
+	// Preload only the next full-size backdrop, never every hero image at once.
+	useEffect(() => {
+		if (!nextMovie?.bg) return;
+		const image = new Image();
+		image.src = nextMovie.bg;
+	}, [nextMovie?.bg]);
 
 	if (!activeMovie) {
 		if (isError || (data && data.length === 0)) {
@@ -142,19 +162,17 @@ const Hero = () => {
 				className='absolute bottom-10 z-40 right-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300'>
 				<span className='flex flex-col items-center gap-2 active:scale-95 transition-transform duration-500 ease-in-out group'>
 					<span className='h-20 md:h-25 w-30 md:w-40 border border-white/5 bg-white/5 backdrop-blur-sm rounded-xl md:rounded-2xl overflow-hidden relative block'>
-						{heroMovies?.map((movie) => (
+						{nextMovie && (
 							<img
-								key={movie.id}
-								src={movie.bg}
+								key={nextMovie.id}
+								src={nextMovie.previewBg || nextMovie.bg}
 								alt=''
-								className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out group-hover:scale-110
-                ${
-									movie.id === nextMovie?.id
-										? "opacity-100 scale-100"
-										: "opacity-0 scale-110"
-								}`}
+								aria-hidden='true'
+								loading='lazy'
+								decoding='async'
+								className='absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-110'
 							/>
-						))}
+						)}
 						<span className='absolute inset-0 z-20 bg-black/40 group-hover:bg-transparent transition-all duration-300 ease-in-out' />
 					</span>
 					<span className='capitalize font-normal flex items-center gap-1 text-[9px] md:text-[10px] animate-pulse group-hover:animate-none'>
@@ -167,7 +185,11 @@ const Hero = () => {
 				<div className='flex items-center gap-1.5'>
 					<img
 						src={"/logo.png"}
-						alt='Logo'
+						alt=''
+						aria-hidden='true'
+						width={28}
+						height={28}
+						decoding='async'
 						className='w-6 md:w-7 h-6 md:h-7 rounded-full border border-white/15 bg-black/5 p-0.45 threed-effect backdrop-blur-[1px]'
 					/>
 				</div>

@@ -15,7 +15,7 @@ import {
 	IoSparklesOutline,
 } from "react-icons/io5";
 import { useInView } from "react-intersection-observer";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 const MoviesScreen = () => {
 	const location = useLocation();
@@ -190,7 +190,7 @@ const MoviesScreen = () => {
 							<h2 className='text-lg font-semibold text-white'>
 								Couldn&apos;t load titles
 							</h2>
-							<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/45'>
+							<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/60'>
 								TMDB didn&apos;t respond while loading this selection. Try again
 								in a moment.
 							</p>
@@ -207,17 +207,14 @@ const MoviesScreen = () => {
 								{discoverMovies.map((movie) => {
 									const path = movie.media_type || activeTab;
 									return (
-										<Link
-											to={`/${path}/${movie.id}`}
-											key={`discover-${path}-${movie.id}`}>
-											<MovieCard
-												{...movie}
-												mediaType={
-													(movie.media_type as "movie" | "tv") ||
-													(activeTab === "all" ? "movie" : activeTab)
-												}
-											/>
-										</Link>
+										<MovieCard
+											key={`discover-${path}-${movie.id}`}
+											{...movie}
+											mediaType={
+												(movie.media_type as "movie" | "tv") ||
+												(activeTab === "all" ? "movie" : activeTab)
+											}
+										/>
 									);
 								})}
 								{/* Infinite scroll with subtle loader */}

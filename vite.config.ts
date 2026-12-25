@@ -9,9 +9,6 @@ export default defineConfig({
 		react(),
 		tailwindcss(),
 		VitePWA({
-			devOptions: {
-				enabled: true,
-			},
 			strategies: "injectManifest",
 			srcDir: "src",
 			filename: "service-worker.ts",
@@ -20,18 +17,18 @@ export default defineConfig({
 				"favicon.ico",
 				"apple-touch-icon.png",
 				"app-bg.jpg",
+				"placeholder.jpg",
 				"offline.html",
 			],
 			manifest: {
 				name: "Cinera",
 				short_name: "Cinera",
 				description:
-					"Immerse yourself in cinema. Stream, track, and discover your next favorite film with Cinera.",
+					"Discover movies and TV series, track what you watch, and build your watchlist with Cinera.",
 				start_url: "/",
 				display: "standalone",
 				background_color: "#010b0b",
 				theme_color: "#010b0b",
-				orientation: "portrait",
 				icons: [
 					{
 						src: "/icon-192x192.png",

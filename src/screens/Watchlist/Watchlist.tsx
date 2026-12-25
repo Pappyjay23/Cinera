@@ -246,7 +246,7 @@ const WatchlistScreen = () => {
 							<h2 className='text-lg font-semibold text-white md:text-xl'>
 								Couldn&apos;t load your watchlist
 							</h2>
-							<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/45 md:text-sm'>
+							<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/60 md:text-sm'>
 								Something went wrong while fetching your saved titles. Check
 								your connection and try again.
 							</p>
@@ -287,7 +287,7 @@ const WatchlistScreen = () => {
 							<h2 className='text-lg font-semibold text-white md:text-xl'>
 								No titles match these filters
 							</h2>
-							<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/45 md:text-sm'>
+							<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/60 md:text-sm'>
 								Try another status or media type to see more of your
 								collection.
 							</p>
@@ -303,23 +303,19 @@ const WatchlistScreen = () => {
 					{showItems && (
 						<div className='flex flex-wrap content-start justify-center gap-6 pb-4 pt-2'>
 							{filteredItems.map((item) => (
-								<Link
+								<MovieCard
 									key={watchlistItemKey(item.mediaType, item.id)}
-									to={`/${item.mediaType}/${item.id}`}
-									className='h-fit'>
-									<MovieCard
-										id={item.id}
-										size='lg'
-										type='watchlist'
-										mediaType={item.mediaType}
-										title={item.title}
-										year={item.year}
-										image={item.image}
-										hoverImage={item.hoverImage}
-										genre={item.genre}
-										rating={item.rating}
-									/>
-								</Link>
+									id={item.id}
+									size='lg'
+									type='watchlist'
+									mediaType={item.mediaType}
+									title={item.title}
+									year={item.year}
+									image={item.image}
+									hoverImage={item.hoverImage}
+									genre={item.genre}
+									rating={item.rating}
+								/>
 							))}
 						</div>
 					)}

@@ -144,13 +144,17 @@ const MovieDetailScreen = () => {
 								<img
 									src={getTmdbImage(media.poster_path, "medium") || ""}
 									alt={title}
+									decoding='async'
+									fetchPriority='high'
 									onError={() => setImgError(true)}
 									className='absolute inset-0 w-full h-full object-cover will-change-transform opacity-100 group-hover:opacity-0 transition-all duration-700 ease-in-out group-hover:scale-110'
 								/>
 								<img
-									src={getTmdbImage(media.backdrop_path, "original") || ""}
+									src={getTmdbImage(media.backdrop_path, "large") || ""}
 									alt=''
 									aria-hidden='true'
+									loading='lazy'
+									decoding='async'
 									className='absolute inset-0 w-full h-full object-cover will-change-transform opacity-0 group-hover:opacity-100 transition-all duration-700 ease-in-out group-hover:scale-110'
 								/>
 							</>
@@ -259,7 +263,7 @@ const MovieDetailScreen = () => {
 										<div
 											key={cast.id}
 											className='flex flex-col gap-1 items-center w-25 shrink-0'>
-											<CastImage path={cast.profile_path} name={cast.name} />
+											<CastImage path={cast.profile_path} />
 											<p>{cast.name}</p>
 										</div>
 									),
@@ -292,7 +296,7 @@ const MovieDetailScreen = () => {
 										`}>
 											<div className='w-5 h-5 rounded-md overflow-hidden shrink-0 shadow-md transition-transform duration-300 group-hover:scale-110'>
 												<img
-													src={getTmdbImage(provider.logo_path, "small")}
+													src={getTmdbImage(provider.logo_path, "tiny")}
 													alt=''
 													aria-hidden='true'
 													className='w-full h-full object-cover'
@@ -313,7 +317,7 @@ const MovieDetailScreen = () => {
 								)}
 							</div>
 
-							<p className='mt-3 max-w-xl text-[9px] leading-relaxed text-white/35'>
+							<p className='mt-3 max-w-xl text-[10px] leading-relaxed text-white/55'>
 								Streaming availability data provided by{" "}
 								<a
 									href='https://www.justwatch.com'

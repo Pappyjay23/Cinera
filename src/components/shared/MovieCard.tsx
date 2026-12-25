@@ -18,7 +18,7 @@ import {
 	IoPencil,
 	IoStar,
 } from "react-icons/io5";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import MovieCardSkeleton from "./MovieCardSkeleton";
 
@@ -56,6 +56,7 @@ const MovieCard = ({
 
 	const [imgError, setImgError] = useState(false);
 	const [isImageLoading, setIsImageLoading] = useState(true);
+	const [shouldLoadHover, setShouldLoadHover] = useState(false);
 	const [editorItem, setEditorItem] = useState<WatchlistItem | null>(null);
 	const navigate = useNavigate();
 
@@ -145,11 +146,12 @@ const MovieCard = ({
 	return (
 		<>
 			<div
+				onMouseEnter={() => setShouldLoadHover(true)}
 				className={`relative ${dimensions} shrink-0 rounded-2xl overflow-hidden cursor-pointer bg-[#053330] shadow-xl group border ${
 					imgError ? "border-white/10" : "border-white/30"
 				} transition-all duration-700 ease-in-out transform-gpu active:[&:not(:has(button:hover))]:scale-95`}>
 				{isImageLoading && !imgError && (
-					<div className='absolute inset-0 z-40 bg-slate-900 overflow-hidden'>
+					<div className='pointer-events-none absolute inset-0 z-40 bg-slate-900 overflow-hidden'>
 						<MovieCardSkeleton size={size} />
 					</div>
 				)}
@@ -160,7 +162,11 @@ const MovieCard = ({
 					<>
 						<img
 							src={image}
-							alt={title}
+							alt=''
+							aria-hidden='true'
+							loading='lazy'
+							decoding='async'
+							draggable={false}
 							onLoad={() => setIsImageLoading(false)}
 							onError={() => {
 								setImgError(true);
@@ -172,20 +178,33 @@ const MovieCard = ({
 									: "opacity-100 group-hover:opacity-0"
 							}`}
 						/>
-						<img
-							src={hoverImage || image}
-							alt={title}
-							className='absolute inset-0 w-full h-full object-cover will-change-transform opacity-0 group-hover:opacity-100 transition-all duration-700 ease-in-out group-hover:scale-110'
-						/>
+						{shouldLoadHover && (
+							<img
+								src={hoverImage || image}
+								alt=''
+								aria-hidden='true'
+								loading='lazy'
+								decoding='async'
+								draggable={false}
+								className='absolute inset-0 w-full h-full object-cover will-change-transform opacity-0 group-hover:opacity-100 transition-all duration-700 ease-in-out group-hover:scale-110'
+							/>
+						)}
 					</>
 				)}
 
 				{/* Premium Scrim (Bottom Gradient) */}
-				<div className='absolute inset-0 bg-linear-to-b from-transparent via-black/60 to-black z-10' />
+				<div className='pointer-events-none absolute inset-0 bg-linear-to-b from-transparent via-black/60 to-black z-10' />
+
+				{/* Stretched card link sits underneath the action buttons */}
+				<Link
+					to={`/${mediaType}/${id}`}
+					aria-label={`View details for ${title}`}
+					className='absolute inset-0 z-20 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'
+				/>
 
 				{/* Hover Overlay Content */}
-				<div className='absolute inset-0 lg:bg-black/40 lg:backdrop-blur-[1px] z-20 transition-all duration-700 ease-in-out group-hover:opacity-100 opacity-100 lg:opacity-0'>
-					<div className='absolute top-4 right-4 flex gap-2'>
+				<div className='pointer-events-none absolute inset-0 lg:bg-black/40 lg:backdrop-blur-[1px] z-30 transition-all duration-700 ease-in-out group-hover:opacity-100 opacity-100 lg:opacity-0'>
+					<div className='pointer-events-auto absolute top-4 right-4 flex gap-2'>
 						{type === "watchlist" ? (
 							<>
 								<button
@@ -264,11 +283,11 @@ const MovieCard = ({
 					</div>
 				</div>
 
-				<div className='absolute bottom-0 left-0 w-full p-5 z-30'>
+				<div className='pointer-events-none absolute bottom-0 left-0 w-full p-4 md:p-5 z-30'>
 					<div className='flex flex-wrap items-center gap-1.5'>
 						{watchlistItem && statusMeta && (
 							<span
-								className={`px-2 py-0.5 backdrop-blur-md border rounded-full text-[8px] font-semibold tracking-wide flex items-center gap-1 select-none ${statusMeta.badgeClass}`}>
+								className={`px-2 py-0.5 backdrop-blur-md border rounded-full text-[9px] font-semibold tracking-wide flex items-center gap-1 select-none ${statusMeta.badgeClass}`}>
 								<span
 									aria-hidden='true'
 									className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}
@@ -277,27 +296,29 @@ const MovieCard = ({
 							</span>
 						)}
 						<span
-							className={`px-2 py-0.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-[8px] capitalize tracking-wide font-normal text-teal-400 select-none`}>
+							className={`px-2 py-0.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-[9px] capitalize tracking-wide font-normal text-teal-300 select-none`}>
 							{genre}
 						</span>
 					</div>
 					<h3
 						className={`my-2 ${
-							size === "sm" ? "text-[10px] md:text-xs" : "text-[10px] md:text-sm"
+							size === "sm"
+								? "text-[11px] md:text-xs"
+								: "text-xs md:text-sm"
 						} font-light text-white leading-tight`}>
 						{title}
 					</h3>
 					<div
 						className={`flex items-center gap-2 flex-wrap mt-1 ${
 							size === "sm"
-								? "text-[8px] md:text-[10px]"
-								: "text-[8px] md:text-xs"
+								? "text-[9px] md:text-[10px]"
+								: "text-[10px] md:text-xs"
 						}`}>
 						<span className='text-white'>{year}</span>
 						<span className='w-1 h-1 bg-white/30 rounded-full' />
 						{mediaType && (
 							<>
-								<span className='text-teal-500 font-medium flex items-center gap-1'>
+								<span className='text-teal-400 font-medium flex items-center gap-1'>
 									{mediaType === "tv" ? "Tv Series" : "Movie"}
 								</span>
 								<span className='w-1 h-1 bg-white/30 rounded-full' />

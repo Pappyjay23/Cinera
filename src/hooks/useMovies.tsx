@@ -35,7 +35,7 @@ const transformMovieData = (
 			? movie?.first_air_date.split("-")[0]
 			: "N/A",
 		genre: movie.genre_ids?.map((id: number) => genreMap?.[id])[0] || "N/A",
-		image: getTmdbImage(movie.poster_path ?? "", "medium"),
+		image: getTmdbImage(movie.poster_path ?? "", "small"),
 		hoverImage: getTmdbImage(movie.backdrop_path ?? "", "medium"),
 		rating: movie.vote_average.toFixed(1),
 		media_type: movie.media_type ?? mediaType ?? "movie",

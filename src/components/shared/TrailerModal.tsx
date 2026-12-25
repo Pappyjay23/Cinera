@@ -172,7 +172,7 @@ const TrailerModal = ({ target, onClose }: TrailerModalProps) => {
 									<h3 className='text-base font-semibold text-white sm:text-lg'>
 										Trailer unavailable
 									</h3>
-									<p className='mx-auto mt-1 max-w-sm text-[11px] leading-relaxed text-white/45 sm:mt-1.5 sm:text-xs'>
+									<p className='mx-auto mt-1 max-w-sm text-[11px] leading-relaxed text-white/60 sm:mt-1.5 sm:text-xs'>
 										We couldn&apos;t find a playable trailer for{" "}
 										<span className='text-white/70'>{target.title}</span> right
 										now.
@@ -227,7 +227,7 @@ const TrailerModal = ({ target, onClose }: TrailerModalProps) => {
 					</div>
 				</div>
 
-				<footer className='hidden shrink-0 items-center justify-between gap-3 px-1 pt-3 text-[10px] text-white/35 md:flex'>
+				<footer className='hidden shrink-0 items-center justify-between gap-3 px-1 pt-3 text-[10px] text-white/55 md:flex'>
 					<span>Press ESC or click outside to exit the theater.</span>
 					<span className='uppercase tracking-[0.2em]'>Cinera Theater</span>
 				</footer>

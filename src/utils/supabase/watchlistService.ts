@@ -49,11 +49,11 @@ const mapRow = (row: WatchlistRow): WatchlistItem => ({
 	mediaType: row.media_type,
 	title: row.media_snapshot?.title ?? "Untitled",
 	year: row.media_snapshot?.year ?? "N/A",
-	image: row.media_snapshot?.image ?? "/placeholder.png",
+	image: row.media_snapshot?.image ?? "/placeholder.jpg",
 	hoverImage:
 		row.media_snapshot?.hoverImage ??
 		row.media_snapshot?.image ??
-		"/placeholder.png",
+		"/placeholder.jpg",
 	genre: row.media_snapshot?.genre ?? "N/A",
 	rating: row.media_snapshot?.rating ?? "N/A",
 	status: row.status,

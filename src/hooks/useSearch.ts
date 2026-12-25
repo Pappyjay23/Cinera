@@ -54,7 +54,7 @@ export const useSearch = (query: string) => {
 						"N/A",
 					genre:
 						item.genre_ids?.map((id: number) => genreMap?.[id])[0] || "N/A",
-					image: getTmdbImage(item.poster_path ?? "", "medium"),
+					image: getTmdbImage(item.poster_path ?? "", "small"),
 					hoverImage: getTmdbImage(item.backdrop_path ?? "", "medium"),
 					mediaType: item.media_type,
 					rating: item.vote_average.toFixed(1),

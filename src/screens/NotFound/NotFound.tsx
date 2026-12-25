@@ -7,7 +7,9 @@ const NotFoundScreen = () => {
 		<section className='relative h-svh overflow-hidden w-full flex justify-center items-center font-plus-jakarta selection:bg-white/30'>
 			<img
 				src={'/app-bg.jpg'}
-				alt='Hero Background'
+				alt=''
+				aria-hidden='true'
+				decoding='async'
 				className='fixed top-0 left-0 w-full h-full object-cover z-1 blur-xl scale-110'
 			/>
 

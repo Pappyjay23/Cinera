@@ -10,7 +10,6 @@ import {
 	IoSearch,
 } from "react-icons/io5";
 import { useInView } from "react-intersection-observer";
-import { Link } from "react-router-dom";
 
 const SearchScreen = () => {
 	const { searchQuery, setSearchQuery } = UseAppContext();
@@ -115,7 +114,7 @@ const SearchScreen = () => {
 					<h3 className='text-lg font-medium text-white'>
 						Find your next watch
 					</h3>
-					<p className='mt-2 max-w-xs text-xs leading-relaxed text-white/45'>
+					<p className='mt-2 max-w-xs text-xs leading-relaxed text-white/60'>
 						Search across movies and TV series by title. Try “Dune”,
 						“Severance”, or “Arrival”.
 					</p>
@@ -140,7 +139,7 @@ const SearchScreen = () => {
 					<h3 className='text-lg font-semibold text-white md:text-xl'>
 						Search is temporarily unavailable
 					</h3>
-					<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/45 md:text-sm'>
+					<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/60 md:text-sm'>
 						We couldn&apos;t reach TMDB. Check your connection and try again.
 					</p>
 					<button
@@ -161,21 +160,18 @@ const SearchScreen = () => {
 							isLoading ? "opacity-0 z-1" : "opacity-100 z-2"
 						} transition-all duration-700 ease-in-out`}>
 						{movies.map((movie) => (
-							<Link
-								to={`/${movie.mediaType}/${movie.id}`}
-								key={`${movie.mediaType}-${movie.id}`}>
-								<MovieCard
-									id={movie.id}
-									size='lg'
-									genre={movie.genre}
-									image={movie.image}
-									hoverImage={movie.hoverImage}
-									title={movie.title}
-									year={movie.year}
-									mediaType={movie.mediaType}
-									rating={movie.rating}
-								/>
-							</Link>
+							<MovieCard
+								key={`${movie.mediaType}-${movie.id}`}
+								id={movie.id}
+								size='lg'
+								genre={movie.genre}
+								image={movie.image}
+								hoverImage={movie.hoverImage}
+								title={movie.title}
+								year={movie.year}
+								mediaType={movie.mediaType}
+								rating={movie.rating}
+							/>
 						))}
 						{/* Infinite scroll with subtle loader */}
 						{hasNextPage && hasMoviesOnLastPage && (

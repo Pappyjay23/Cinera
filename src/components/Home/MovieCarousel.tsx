@@ -1,9 +1,9 @@
 import MovieCard from "@/components/shared/MovieCard";
 import MovieCardSkeleton from "@/components/shared/MovieCardSkeleton";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi";
-import { Link } from "react-router-dom";
 
 type CarouselMovie = {
 	id: number;
@@ -40,6 +40,7 @@ const MovieCarousel = ({
 	const scrollRef = useRef<HTMLDivElement>(null);
 	const [showLeftArrow, setShowLeftArrow] = useState(false);
 	const [showRightArrow, setShowRightArrow] = useState(true);
+	const prefersReducedMotion = usePrefersReducedMotion();
 
 	const toggleArrows = () => {
 		if (scrollRef.current) {
@@ -67,6 +68,12 @@ const MovieCarousel = ({
 				direction === "left"
 					? scrollLeft - scrollAmount
 					: scrollLeft + scrollAmount;
+
+			if (prefersReducedMotion) {
+				scrollRef.current.scrollLeft = target;
+				toggleArrows();
+				return;
+			}
 
 			gsap.to(scrollRef.current, {
 				scrollLeft: target,
@@ -150,20 +157,19 @@ const MovieCarousel = ({
 							(activeTab === "all" ? "movie" : activeTab) ||
 							"movie") as "movie" | "tv";
 						return (
-							<Link to={`/${mediaType}/${movie.id}`} key={`carousel-${movie.media_type}-${movie.id}`}>
-								<MovieCard
-									id={movie.id}
-									size={size}
-									genre={movie.genre}
-									image={movie.image}
-									hoverImage={movie.hoverImage}
-									title={movie.title}
-									year={movie.year}
-									type={type}
-									mediaType={mediaType}
-									rating={movie.rating}
-								/>
-							</Link>
+							<MovieCard
+								key={`carousel-${mediaType}-${movie.id}`}
+								id={movie.id}
+								size={size}
+								genre={movie.genre}
+								image={movie.image}
+								hoverImage={movie.hoverImage}
+								title={movie.title}
+								year={movie.year}
+								type={type}
+								mediaType={mediaType}
+								rating={movie.rating}
+							/>
 						);
 					})}
 				</div>

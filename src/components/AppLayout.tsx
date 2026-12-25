@@ -32,7 +32,7 @@ const navItems = [
 ];
 
 const AppLayout = () => {
-	const { heroMovies, activeIndex } = UseAppContext();
+	const { activeMovie } = UseAppContext();
 	const { session, isLoadingSession } = UserAuth();
 	const location = useLocation();
 
@@ -48,13 +48,22 @@ const AppLayout = () => {
 	}
 
 	return (
-		<div className='relative h-svh flex justify-center items-center px-2 md:px-6'>
-			{/* Blurred Bg */}
-			<img
-				src={"/app-bg.jpg"}
-				alt='Hero Background'
-				className='fixed top-0 left-0 w-full h-full object-cover z-1 blur-xl'
-			/>
+		<>
+			<a
+				href='#main-content'
+				className='sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-teal-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white'>
+				Skip to content
+			</a>
+
+			<div className='relative h-svh flex justify-center items-center px-2 md:px-6'>
+				{/* Blurred Bg */}
+				<img
+					src={"/app-bg.jpg"}
+					alt=''
+					aria-hidden='true'
+					decoding='async'
+					className='pointer-events-none fixed top-0 left-0 w-full h-full object-cover z-1 blur-xl'
+				/>
 
 			{/* Main Content */}
 			<div className='z-5 relative w-full max-w-300 mx-auto bg-teal-500/10 rounded-3xl h-[90%] md:h-[80%] xl:h-[85%] [@media(min-width:2000px)]:h-[50%] bg-cover bg-center border border-white/30'>
@@ -71,9 +80,8 @@ const AppLayout = () => {
 										<NavLink
 											key={item.name}
 											to={item.href}
-											className={() =>
-												`relative group active:scale-90 transition-transform duration-300 ease-in-out transform-gpu will-change-transform outline-none border-0`
-											}>
+											aria-label={item.name}
+											className='relative group active:scale-90 transition-transform duration-300 ease-in-out transform-gpu will-change-transform rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300'>
 											{({ isActive }) => (
 												<>
 													<div
@@ -83,11 +91,11 @@ const AppLayout = () => {
 															? "bg-teal-900 border-white/40 text-white shadow-[0_0_10px_rgba(255,255,255,0.35)]"
 															: "bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
 													}`}>
-														<Icon />
+														<Icon aria-hidden='true' />
 													</div>
 
 													{/* Tooltip */}
-													<div className='absolute left-1/2 -translate-x-1/2 -top-8 px-2 py-1 rounded-md text-[10px] font-medium text-background bg-foreground opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none transition-all duration-500 ease-in-out shadow-md'>
+													<div className='absolute left-1/2 -translate-x-1/2 -top-8 px-2 py-1 rounded-md text-[10px] font-medium text-background bg-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 whitespace-nowrap pointer-events-none transition-all duration-300 ease-in-out shadow-md'>
 														{item.name}
 														<div className='absolute left-1/2 -translate-x-1/2 top-full w-2 h-2 bg-foreground rotate-45' />
 													</div>
@@ -101,31 +109,33 @@ const AppLayout = () => {
 				</div>
 
 				<div className='relative z-10 h-full flex-1 w-full overflow-hidden rounded-3xl'>
-					{heroMovies?.map((movie, index) => (
+					{activeMovie && (
 						<img
-							key={movie.id}
-							src={movie.bg}
+							key={activeMovie.id}
+							src={activeMovie.bg}
 							alt=''
-							className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out
-                        ${
-													index === activeIndex
-														? "opacity-100 scale-110 z-10"
-														: "opacity-0 scale-100 z-0"
-												}`}
+							aria-hidden='true'
+							fetchPriority='high'
+							decoding='async'
+							className='animate-hero-fade absolute inset-0 h-full w-full object-cover'
 						/>
-					))}
+					)}
 
-					<div className='absolute inset-0 z-30 bg-linear-to-b from-black/40 via-black/80 to-black' />
+					<div className='pointer-events-none absolute inset-0 z-30 bg-linear-to-b from-black/40 via-black/80 to-black' />
 
-					<div className=' w-full relative z-60 flex flex-col h-full'>
+					<div className='w-full relative z-60 flex flex-col h-full'>
 						<Navbar />
-						<div className='flex-1 flex overflow-hidden'>
+						<div
+							id='main-content'
+							tabIndex={-1}
+							className='flex-1 flex overflow-hidden outline-none'>
 							<Outlet />
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
+		</>
 	);
 };
 
