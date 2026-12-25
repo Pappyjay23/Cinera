@@ -18,6 +18,8 @@ type CarouselMovie = {
 
 interface MovieCarouselProps {
 	isLoading: boolean;
+	isError?: boolean;
+	onRetry?: () => void;
 	movies: CarouselMovie[];
 	title?: string;
 	type?: string;
@@ -27,6 +29,8 @@ interface MovieCarouselProps {
 
 const MovieCarousel = ({
 	isLoading,
+	isError = false,
+	onRetry,
 	movies,
 	title,
 	size = "sm",
@@ -78,6 +82,9 @@ const MovieCarousel = ({
 			? "min-h-[210px] md:min-h-[270px]"
 			: "min-h-[210px] md:min-h-[330px]";
 
+	const rowError = isError && movies.length === 0;
+	const rowEmpty = !isLoading && !isError && movies.length === 0;
+
 	return (
 		<div className='flex flex-col group/carousel'>
 			{title && (
@@ -86,29 +93,50 @@ const MovieCarousel = ({
 				</p>
 			)}
 
+			{rowError ? (
+				<div className='my-4 flex min-h-30 flex-col items-start justify-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between'>
+					<span>Couldn&apos;t load this row right now.</span>
+					{onRetry && (
+						<button
+							type='button'
+							onClick={onRetry}
+							className='min-h-9 cursor-pointer rounded-full bg-teal-600 px-4 py-2 text-[11px] font-semibold text-white transition-colors duration-300 hover:bg-teal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+							Try again
+						</button>
+					)}
+				</div>
+			) : rowEmpty ? (
+				<div className='my-4 flex min-h-30 items-center justify-center rounded-2xl border border-dashed border-white/10 px-4 py-4 text-xs text-white/40'>
+					Nothing to show here right now.
+				</div>
+			) : (
 			<div className='relative'>
 				{!isLoading && (
 					<>
 						{/* Left Arrow */}
 						<button
+							type='button'
+							aria-label='Scroll carousel left'
 							onClick={() => scroll("left")}
 							className={`absolute left-2 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white transition-all duration-300 hover:bg-teal-500 cursor-pointer hidden md:block ${
 								showLeftArrow
 									? "opacity-0 group-hover/carousel:opacity-100"
 									: "opacity-0 pointer-events-none"
 							}`}>
-							<HiChevronLeft size={24} />
+							<HiChevronLeft aria-hidden='true' size={24} />
 						</button>
 
 						{/* Right Arrow */}
 						<button
+							type='button'
+							aria-label='Scroll carousel right'
 							onClick={() => scroll("right")}
 							className={`absolute right-2 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white transition-all duration-300 hover:bg-teal-500 cursor-pointer hidden md:block ${
 								showRightArrow
 									? "opacity-0 group-hover/carousel:opacity-100"
 									: "opacity-0 pointer-events-none"
 							}`}>
-							<HiChevronRight size={24} />
+							<HiChevronRight aria-hidden='true' size={24} />
 						</button>
 					</>
 				)}
@@ -142,7 +170,7 @@ const MovieCarousel = ({
 
 				<div
 					className={` absolute inset-0 flex gap-3 items-center overflow-x-scroll py-4 w-full no-scrollbar ${
-						isLoading ? "opacity-100 z-2" : "opacity-0 z-1"
+						isLoading ? "opacity-100 z-2" : "opacity-0 z-1 pointer-events-none"
 					} transition-all duration-700 ease-in-out`}>
 					{Array(8)
 						.fill(null)
@@ -151,6 +179,7 @@ const MovieCarousel = ({
 						))}
 				</div>
 			</div>
+			)}
 		</div>
 	);
 };

@@ -264,7 +264,7 @@ const SelectDropdown = <T extends string>({
 				}
 				onClick={() => (isOpen ? closeMenu() : openMenu())}
 				onKeyDown={handleTriggerKeyDown}
-				className={`flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-3.5 text-[11px] font-medium text-white/75 transition-all duration-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 sm:text-xs ${
+				className={`flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-3.5 text-[11px] font-medium text-white/75 threed-effect transition-all duration-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 sm:text-xs ${
 					isOpen ? "border-teal-400/40 bg-white/10 text-white" : ""
 				} ${className ?? ""}`}>
 				{icon && (

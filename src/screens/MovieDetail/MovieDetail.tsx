@@ -5,6 +5,11 @@ import { useMediaDetails } from "@/hooks/useMovies";
 import type { MediaSnapshot } from "@/types/watchlist";
 import { formatRuntime, getTrailer } from "@/utils";
 import { getTmdbImage } from "@/utils/tmdb";
+import {
+	getPreferredRegion,
+	getRegionName,
+	getWatchProvidersForRegion,
+} from "@/utils/watchProviders";
 import { useState } from "react";
 import { FaPlay } from "react-icons/fa";
 import { HiChevronLeft } from "react-icons/hi";
@@ -13,22 +18,24 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ErrorScreen from "../Error/Error";
 import LoadingScreen from "../Loading/Loading";
 
-interface Provider {
-	provider_id: number;
-	display_priority: number;
-	logo_path: string;
-	provider_name: string;
-}
-
 const MovieDetailScreen = () => {
 	const { id } = useParams<{ id: string }>();
 	const navigate = useNavigate();
+	const location = useLocation();
 
-	const { setShowTrailerModal, setTrailer } = UseAppContext();
-
+	const { openTrailer, setSelectedGenres } = UseAppContext();
 	const [imgError, setImgError] = useState(false);
 
-	const location = useLocation();
+	const mediaType: "movie" | "tv" = location.pathname.startsWith("/tv/")
+		? "tv"
+		: "movie";
+
+	const {
+		data: media,
+		isLoading,
+		error,
+		refetch,
+	} = useMediaDetails(mediaType, id);
 
 	const handleBack = () => {
 		if (location.key === "default") {
@@ -37,6 +44,18 @@ const MovieDetailScreen = () => {
 			navigate(-1);
 		}
 	};
+
+	if (isLoading) return <LoadingScreen />;
+
+	if (error || !media) {
+		return (
+			<ErrorScreen
+				message="The cinematic universe couldn't find this page. It may be unavailable right now."
+				onBack={() => navigate("/")}
+				onRetry={() => void refetch()}
+			/>
+		);
+	}
 
 	const Placeholder = (
 		<div className='absolute inset-0 flex flex-col items-center justify-center bg-slate-950'>
@@ -51,45 +70,8 @@ const MovieDetailScreen = () => {
 		</div>
 	);
 
-	const mediaType = window.location.pathname.split("/")[1];
-
-	const { data: media, isLoading, error } = useMediaDetails(mediaType, id);
-
-	if (isLoading) return <LoadingScreen />;
-
-	if (error || !media) {
-		return (
-			<ErrorScreen
-				message="The cinematic universe couldn't find this page."
-				onBack={() => navigate("/")}
-			/>
-		);
-	}
-
-	const getUSProviders = () => {
-		const usData = media["watch/providers"]?.results?.["US"];
-		if (!usData) return [];
-
-		// Combine Streaming (flatrate), Rent, and Buy
-		const all = [
-			...(usData.flatrate || []),
-			...(usData.rent || []),
-			...(usData.buy || []),
-		];
-
-		// Unique by provider_id and Sort by TMDB priority
-		return Array.from(new Map(all.map((p) => [p.provider_id, p])).values())
-			.sort(
-				(a: Provider, b: Provider) => a.display_priority - b.display_priority,
-			)
-			.slice(0, 6); // Keep it clean, show top 6
-	};
-
-	const movieProviders = getUSProviders();
-	const tmdbWatchLink = media["watch/providers"]?.results?.["US"]?.link;
-
 	const releaseDate = media.release_date || media.first_air_date;
-	const title = media.title || media.name;
+	const title = media.title || media.name || "Untitled";
 	const runtime =
 		mediaType === "movie" && media.runtime
 			? formatRuntime(media.runtime)
@@ -101,18 +83,34 @@ const MovieDetailScreen = () => {
 
 	const casts = media.credits?.cast?.slice(0, 10) || [];
 	const trailer = getTrailer(media.videos?.results);
-	const isReleased = new Date(releaseDate) <= new Date();
+	const trailerKey = trailer?.key;
+	const isReleased = releaseDate ? new Date(releaseDate) <= new Date() : false;
+
+	const region = getPreferredRegion(media["watch/providers"]?.results);
+	const regionName = getRegionName(region);
+	const { providers: movieProviders, link: tmdbWatchLink } =
+		getWatchProvidersForRegion(media["watch/providers"], region);
+	const watchLink =
+		tmdbWatchLink ??
+		`https://www.themoviedb.org/${mediaType}/${media.id}/watch`;
 
 	const watchlistSnapshot: MediaSnapshot = {
 		id: media.id,
-		mediaType: mediaType === "tv" ? "tv" : "movie",
-		title: title ?? "Untitled",
+		mediaType,
+		title,
 		year: releaseDate ? releaseDate.split("-")[0] : "N/A",
 		image: getTmdbImage(media.poster_path, "medium"),
 		hoverImage: getTmdbImage(media.backdrop_path, "medium"),
 		genre: media.genres?.[0]?.name || "N/A",
 		rating: media.vote_average.toFixed(1),
 	};
+
+	const handleGenreClick = (genreName: string) => {
+		setSelectedGenres([genreName]);
+		navigate("/movies", { state: { mediaType } });
+	};
+
+	const genres: { id: number; name: string }[] = media.genres ?? [];
 
 	return (
 		<div
@@ -128,12 +126,13 @@ const MovieDetailScreen = () => {
 			<div className='absolute inset-0 bg-black/60 z-5 backdrop-blur-sm'></div>
 
 			<div className='px-4 md:px-6 z-10 relative h-svh overflow-y-auto pt-20 pb-35 md:pb-80 xl:pb-50 [@media(min-width:2000px)]:pb-180'>
-				<div
+				<button
+					type='button'
 					onClick={handleBack}
-					className='flex gap-1 items-center text-sm md:text-base font-medium cursor-pointer mb-4'>
-					<HiChevronLeft />
-					<p>Go back</p>
-				</div>
+					className='mb-4 flex min-h-10 cursor-pointer items-center gap-1 rounded-full pr-3 text-sm font-medium text-white/80 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 md:text-base'>
+					<HiChevronLeft aria-hidden='true' />
+					<span>Go back</span>
+				</button>
 
 				<div className='md:w-[80%] mx-auto flex flex-col items-center lg:items-start lg:flex-row gap-5 lg:gap-10'>
 					<div
@@ -150,7 +149,8 @@ const MovieDetailScreen = () => {
 								/>
 								<img
 									src={getTmdbImage(media.backdrop_path, "original") || ""}
-									alt={title}
+									alt=''
+									aria-hidden='true'
 									className='absolute inset-0 w-full h-full object-cover will-change-transform opacity-0 group-hover:opacity-100 transition-all duration-700 ease-in-out group-hover:scale-110'
 								/>
 							</>
@@ -162,16 +162,20 @@ const MovieDetailScreen = () => {
 						<div className='flex flex-col gap-3'>
 							<DetailWatchlistControl snapshot={watchlistSnapshot} />
 							<button
+								type='button'
+								disabled={!trailerKey}
 								onClick={() => {
-									setTrailer({
-										title: title,
-										url: `https://www.youtube.com/embed/${trailer?.key}`,
+									if (!trailerKey) return;
+									openTrailer({
+										title,
+										mediaType,
+										id: media.id,
+										key: trailerKey,
 									});
-									setShowTrailerModal(true);
 								}}
-								className='relative z-20 flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-white/10 backdrop-blur-sm font-normal hover:bg-teal-700 threed-effect transition-all duration-700 ease-in-out cursor-pointer active:scale-90 text-[10px] md:text-sm'>
-								<FaPlay />
-								<span>Watch Trailer</span>
+								className='relative z-20 flex min-h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-4 py-3 text-[10px] font-normal backdrop-blur-sm threed-effect transition-all duration-300 ease-in-out hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 enabled:cursor-pointer enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white/10 md:text-sm'>
+								<FaPlay aria-hidden='true' />
+								<span>{trailerKey ? "Watch Trailer" : "Trailer unavailable"}</span>
 							</button>
 						</div>
 					</div>
@@ -213,9 +217,9 @@ const MovieDetailScreen = () => {
 							<span className='text-teal-400 font-semibold'>
 								{mediaType === "movie" ? "Movie" : "Tv Series"}
 							</span>
-							<span className='w-1 h-1 bg-white/50 rounded-full' />
 							{runtime && (
 								<>
+									<span className='w-1 h-1 bg-white/50 rounded-full' />
 									<span className='text-white font-semibold'>{runtime}</span>
 								</>
 							)}
@@ -226,14 +230,16 @@ const MovieDetailScreen = () => {
 								Genre
 							</p>
 							<div className='flex items-center gap-1 text-[10px] md:text-xs flex-wrap'>
-								{media.genres.map((genre: { id: number; name: string }) => (
+								{genres.map((genre) => (
 									<button
 										key={genre.id}
-										className='relative z-20 flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 backdrop-blur-sm font-normal threed-effect'>
+										type='button'
+										onClick={() => handleGenreClick(genre.name)}
+										className='relative z-20 flex cursor-pointer items-center gap-2 rounded-full bg-white/10 px-5 py-2 font-normal backdrop-blur-sm threed-effect transition-all duration-300 hover:bg-teal-700 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
 										<span>{genre.name}</span>
 									</button>
 								))}
-								{media.genres.length === 0 && (
+								{genres.length === 0 && (
 									<p className='text-white/50'>No Genre available.</p>
 								)}
 							</div>
@@ -263,29 +269,32 @@ const MovieDetailScreen = () => {
 								)}
 							</div>
 						</div>
+
 						<div className='mt-3'>
 							<p className='capitalize tracking-normal text-xs md:text-sm font-normal mb-2'>
-								Available to Watch On
+								{region ? `Available to Watch in ${regionName}` : "Available to Watch"}
 							</p>
 							<div className='flex flex-wrap items-center gap-2'>
 								{movieProviders.length > 0 ? (
-									movieProviders.map((provider: Provider) => (
+									movieProviders.map((provider) => (
 										<a
 											key={provider.provider_id}
-											href={tmdbWatchLink}
+											href={watchLink}
 											target='_blank'
 											rel='noopener noreferrer'
+											aria-label={`${provider.provider_name} — view streaming options on TMDB (opens in a new tab)`}
 											className={`
 											group relative z-20 flex items-center gap-2 px-3 py-1.5 
 											rounded-full cursor-pointer threed-effect bg-white/5 backdrop-blur-md 
 											border border-white/10 text-white/80
-											transition-all duration-500 ease-in-out
+											transition-all duration-300 ease-in-out
 											hover:bg-white/10 hover:border-white/30 hover:scale-105
 										`}>
-											<div className='w-5 h-5 rounded-md overflow-hidden shrink-0 shadow-md transition-transform duration-500 group-hover:scale-110'>
+											<div className='w-5 h-5 rounded-md overflow-hidden shrink-0 shadow-md transition-transform duration-300 group-hover:scale-110'>
 												<img
-													src={`https://image.tmdb.org/t/p/original${provider.logo_path}`}
-													alt={provider.provider_name}
+													src={getTmdbImage(provider.logo_path, "small")}
+													alt=''
+													aria-hidden='true'
 													className='w-full h-full object-cover'
 												/>
 											</div>
@@ -295,14 +304,34 @@ const MovieDetailScreen = () => {
 										</a>
 									))
 								) : (
-									<p className='text-xs text-white/60 flex items-center gap-1'>
-										<IoFilmOutline />{" "}
+									<p className='flex items-center gap-1 text-xs text-white/60'>
+										<IoFilmOutline aria-hidden='true' />{" "}
 										{!isReleased
 											? "Coming soon to theaters"
-											: "Streaming information unavailable"}
+											: `Streaming availability unavailable in ${regionName}`}
 									</p>
 								)}
 							</div>
+
+							<p className='mt-3 max-w-xl text-[9px] leading-relaxed text-white/35'>
+								Streaming availability data provided by{" "}
+								<a
+									href='https://www.justwatch.com'
+									target='_blank'
+									rel='noopener noreferrer'
+									className='underline decoration-white/20 underline-offset-2 transition-colors hover:text-white/60'>
+									JustWatch
+								</a>
+								. This product uses the{" "}
+								<a
+									href='https://www.themoviedb.org'
+									target='_blank'
+									rel='noopener noreferrer'
+									className='underline decoration-white/20 underline-offset-2 transition-colors hover:text-white/60'>
+									TMDB API
+								</a>{" "}
+								but is not endorsed or certified by TMDB.
+							</p>
 						</div>
 					</div>
 				</div>

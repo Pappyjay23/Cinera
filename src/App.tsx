@@ -36,19 +36,20 @@ const renderRoute = (route: AppRoute) => {
 
 const App = () => {
 	const { isOnline } = useNetworkStatus();
-	const { showTrailerModal, setShowTrailerModal, trailer } = UseAppContext();
+	const { trailerTarget, closeTrailer } = UseAppContext();
 
 	if (!isOnline) {
 		return <OfflineScreen />;
 	}
 	return (
 		<div className='relative min-h-svh'>
-			<TrailerModal
-				isOpen={showTrailerModal}
-				onClose={() => setShowTrailerModal(false)}
-				trailerUrl={trailer?.url || ""}
-				trailerTitle={trailer?.title || ""}
-			/>
+			{trailerTarget && (
+				<TrailerModal
+					key={`${trailerTarget.mediaType}:${trailerTarget.id}`}
+					target={trailerTarget}
+					onClose={closeTrailer}
+				/>
+			)}
 			<Routes>{routes.map((r) => renderRoute(r))}</Routes>
 		</div>
 	);

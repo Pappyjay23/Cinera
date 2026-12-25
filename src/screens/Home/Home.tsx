@@ -3,7 +3,7 @@ import MovieCarousel from "@/components/Home/MovieCarousel";
 import { useHomeMovies } from "@/hooks/useMovies";
 
 const HomeScreen = () => {
-	const { data, isLoading } = useHomeMovies();
+	const { data, rows } = useHomeMovies();
 
 	return (
 		<div className='flex-1 overflow-x-hidden'>
@@ -14,32 +14,42 @@ const HomeScreen = () => {
 					<MovieCarousel
 						title='Trending Now'
 						movies={data.trending}
-						isLoading={isLoading}
+						isLoading={rows.trending.isLoading}
+						isError={rows.trending.isError}
+						onRetry={() => void rows.trending.refetch()}
 					/>
 
 					<MovieCarousel
 						title='New Releases'
 						movies={data.upcoming}
-						isLoading={isLoading}
+						isLoading={rows.upcoming.isLoading}
+						isError={rows.upcoming.isError}
+						onRetry={() => void rows.upcoming.refetch()}
 					/>
 
 					<MovieCarousel
 						title='Modern Classics'
 						movies={data.topRated}
-						isLoading={isLoading}
+						isLoading={rows.topRated.isLoading}
+						isError={rows.topRated.isError}
+						onRetry={() => void rows.topRated.refetch()}
 						size='lg'
 					/>
 
 					<MovieCarousel
 						title='Adrenaline Rush'
 						movies={data.action}
-						isLoading={isLoading}
+						isLoading={rows.action.isLoading}
+						isError={rows.action.isError}
+						onRetry={() => void rows.action.refetch()}
 					/>
-					
+
 					<MovieCarousel
-						title='Scifi TV'
+						title='Sci-Fi TV'
 						movies={data.sciFi}
-						isLoading={isLoading}
+						isLoading={rows.sciFi.isLoading}
+						isError={rows.sciFi.isError}
+						onRetry={() => void rows.sciFi.refetch()}
 					/>
 				</div>
 			</div>

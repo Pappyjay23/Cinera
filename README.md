@@ -100,3 +100,5 @@ npm run build
 ## Credits ✍
 
 Implementation by [@Pappyjay23](https://github.com/Pappyjay23)
+
+This product uses the [TMDB API](https://www.themoviedb.org/) but is not endorsed or certified by TMDB. Streaming availability data is provided by [JustWatch](https://www.justwatch.com/).

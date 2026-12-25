@@ -4,14 +4,30 @@ import EmptyResult from "@/components/Search/EmptyResult";
 import MovieCard from "@/components/shared/MovieCard";
 import MovieCardSkeleton from "@/components/shared/MovieCardSkeleton";
 import { UseAppContext } from "@/context/AppCinemaContext";
-import { useDiscoverMovies, useTrendingMovieAndShow } from "@/hooks/useMovies";
+import {
+	useDiscoverMovies,
+	useTrendingMovieAndShow,
+} from "@/hooks/useMovies";
 import { useEffect, useRef, useState } from "react";
-import { IoArrowUp, IoSparklesOutline } from "react-icons/io5";
+import {
+	IoArrowUp,
+	IoRefreshOutline,
+	IoSparklesOutline,
+} from "react-icons/io5";
 import { useInView } from "react-intersection-observer";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const MoviesScreen = () => {
-	const [activeTab, setActiveTab] = useState<"all" | "movie" | "tv">("all");
+	const location = useLocation();
+	const routeState = location.state as { mediaType?: string } | null;
+	const initialTab: "all" | "movie" | "tv" =
+		routeState?.mediaType === "movie" || routeState?.mediaType === "tv"
+			? routeState.mediaType
+			: "all";
+
+	const [activeTab, setActiveTab] = useState<"all" | "movie" | "tv">(
+		initialTab,
+	);
 	const { selectedGenres, setSelectedGenres } = UseAppContext();
 	const { ref, inView } = useInView();
 
@@ -31,14 +47,27 @@ const MoviesScreen = () => {
 		containerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
 	};
 
-	const { data: trendingData, isLoading: isTrendingLoading } =
-		useTrendingMovieAndShow(activeTab);
+	const {
+		data: trendingData,
+		isLoading: isTrendingLoading,
+		isError: isTrendingError,
+		refetch: refetchTrending,
+	} = useTrendingMovieAndShow(activeTab);
 
 	const trendingMovies = trendingData || [];
+	const trendingTitle = `Trending ${
+		activeTab === "all"
+			? "Content"
+			: activeTab === "movie"
+				? "Movies"
+				: "Series"
+	}`;
 
 	const {
 		data: discoverData,
 		isLoading: isDiscoverLoading,
+		isError: isDiscoverError,
+		refetch: refetchDiscover,
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
@@ -51,18 +80,23 @@ const MoviesScreen = () => {
 	const hasMoviesOnLastPage = lastPage ? lastPage.pageItemsCount > 0 : false;
 
 	useEffect(() => {
-		if (inView && hasNextPage && !isFetchingNextPage && hasMoviesOnLastPage) {
+		if (
+			inView &&
+			hasNextPage &&
+			!isFetchingNextPage &&
+			!isDiscoverError &&
+			hasMoviesOnLastPage
+		) {
 			fetchNextPage();
 		}
 	}, [
 		inView,
 		hasNextPage,
 		isFetchingNextPage,
+		isDiscoverError,
 		hasMoviesOnLastPage,
 		fetchNextPage,
 	]);
-
-	useEffect(() => {}, [activeTab, selectedGenres]);
 
 	return (
 		<div className='relative h-full w-full overflow-hidden flex flex-col'>
@@ -73,7 +107,11 @@ const MoviesScreen = () => {
 				<div className='flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10'>
 					<div>
 						<h1 className='text-3xl font-bold tracking-tight text-white flex items-center gap-2'>
-							Explore <IoSparklesOutline className='text-teal-400 text-2xl' />
+							Explore{" "}
+							<IoSparklesOutline
+								aria-hidden='true'
+								className='text-teal-400 text-2xl'
+							/>
 						</h1>
 						<p className='text-white/60 text-sm mt-1'>
 							Discover your next favorite story
@@ -81,15 +119,17 @@ const MoviesScreen = () => {
 					</div>
 
 					{/* Premium Segmented Control */}
-					<div className='flex gap-1 p-1 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full w-fit cursor-pointer'>
+					<div className='flex gap-1 p-1 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full w-fit'>
 						{["all", "movie", "tv"].map((tab) => (
 							<button
 								key={tab}
+								type='button'
+								aria-pressed={activeTab === tab}
 								onClick={() => {
 									setActiveTab(tab as "all" | "movie" | "tv");
 									setSelectedGenres([]);
 								}}
-								className={`px-6 py-2 rounded-full threed-effect cursor-pointer text-xs font-medium active:scale-95 transition-all duration-500 ease-in-out capitalize ${
+								className={`px-6 py-2 rounded-full threed-effect cursor-pointer text-xs font-medium active:scale-95 transition-all duration-500 ease-in-out capitalize focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${
 									activeTab === tab
 										? "bg-teal-700 text-white shadow-lg shadow-teal-500/20 border border-transparent"
 										: "text-white/50 hover:text-white border border-white/10"
@@ -102,32 +142,25 @@ const MoviesScreen = () => {
 
 				{/* Trending Highlight */}
 				<section className='mb-12'>
-					{trendingMovies.length === 0 && !isTrendingLoading ? (
+					{!isTrendingError &&
+					trendingMovies.length === 0 &&
+					!isTrendingLoading ? (
 						<div>
 							<p className='text-base font-medium text-white/90'>
-								{`Trending ${
-									activeTab === "all"
-										? "Content"
-										: activeTab === "movie"
-										? "Movies"
-										: "Series"
-								}`}
+								{trendingTitle}
 							</p>
 							<EmptyResult
-								description={`We couldn't find any movies or TV series matching your filter. Try different keywords or browse our trending titles.`}
+								title='No trending titles right now'
+								description='Nothing is trending for this selection at the moment. Try another tab or check back soon.'
 							/>
 						</div>
 					) : (
 						<MovieCarousel
 							isLoading={isTrendingLoading}
+							isError={isTrendingError}
+							onRetry={() => void refetchTrending()}
 							movies={trendingMovies}
-							title={`Trending ${
-								activeTab === "all"
-									? "Content"
-									: activeTab === "movie"
-									? "Movies"
-									: "Series"
-							}`}
+							title={trendingTitle}
 							activeTab={activeTab}
 						/>
 					)}
@@ -149,9 +182,28 @@ const MoviesScreen = () => {
 									<MovieCardSkeleton key={i} />
 								))}
 						</div>
-					) : !isDiscoverLoading && discoverMovies.length > 0 ? (
+					) : isDiscoverError && discoverMovies.length === 0 ? (
+						<div className='flex min-h-72 flex-col items-center justify-center px-4 text-center'>
+							<div className='mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-red-400/20 bg-red-500/10 text-red-300'>
+								<IoRefreshOutline aria-hidden='true' size={26} />
+							</div>
+							<h2 className='text-lg font-semibold text-white'>
+								Couldn&apos;t load titles
+							</h2>
+							<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/45'>
+								TMDB didn&apos;t respond while loading this selection. Try again
+								in a moment.
+							</p>
+							<button
+								type='button'
+								onClick={() => void refetchDiscover()}
+								className='min-h-11 cursor-pointer rounded-full bg-teal-600 px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-teal-500 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+								Try again
+							</button>
+						</div>
+					) : discoverMovies.length > 0 ? (
 						<>
-							<div className='flex flex-wrap justify-center gap-6 animate-in fade-in slide-in-from-bottom-4 duration-700 ease-in-out'>
+							<div className='flex flex-wrap justify-center gap-6'>
 								{discoverMovies.map((movie) => {
 									const path = movie.media_type || activeTab;
 									return (
@@ -180,16 +232,28 @@ const MoviesScreen = () => {
 										)}
 									</div>
 								)}
+								{isDiscoverError && (
+									<div className='flex w-full items-center justify-center gap-3 pb-4 text-xs text-white/50'>
+										<span>Couldn&apos;t load more titles.</span>
+										<button
+											type='button'
+											onClick={() => void refetchDiscover()}
+											className='min-h-9 cursor-pointer rounded-full bg-teal-600 px-4 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-teal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+											Try again
+										</button>
+									</div>
+								)}
 							</div>
 						</>
 					) : (
 						<EmptyResult
+							title='No titles match these filters'
 							description={`We couldn't find any ${
 								activeTab === "all"
 									? "movies or TV series"
 									: activeTab === "movie"
-									? "movies"
-									: "TV series"
+										? "movies"
+										: "TV series"
 							} matching your filter.`}
 						/>
 					)}
@@ -197,10 +261,11 @@ const MoviesScreen = () => {
 			</div>
 			{showScrollTop && (
 				<button
+					type='button'
 					onClick={scrollToTop}
 					aria-label='Scroll to top'
 					className='absolute bottom-4 md:bottom-8 right-4 md:right-8 z-80 w-9 h-9 text-sm rounded-full bg-teal-600 text-white flex items-center justify-center shadow-2xl hover:bg-teal-500 active:scale-95 transition-all duration-500 ease-in-out cursor-pointer'>
-					<IoArrowUp />
+					<IoArrowUp aria-hidden='true' />
 				</button>
 			)}
 		</div>

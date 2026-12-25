@@ -1,4 +1,3 @@
-import { movieService } from "@/api/movieService";
 import { UseAppContext } from "@/context/AppCinemaContext";
 import { useTrendingMovies, type MovieData } from "@/hooks/useMovies";
 import { formatReadableDate } from "@/utils";
@@ -11,7 +10,6 @@ import { GrCircleInformation } from "react-icons/gr";
 import { IoIosArrowRoundForward } from "react-icons/io";
 import { MdKeyboardDoubleArrowDown } from "react-icons/md";
 import { Link } from "react-router-dom";
-import { toast } from "sonner";
 import HeroSkeleton from "./HeroSkeleton";
 
 const Hero = () => {
@@ -22,30 +20,21 @@ const Hero = () => {
 		heroMovies,
 		setHeroMovies,
 		isTransitioning,
-		setShowTrailerModal,
-		setTrailer,
+		openTrailer,
+		trailerTarget,
 	} = UseAppContext();
 
 	const textContainerRef = useRef<HTMLDivElement>(null);
 
-	const { data } = useTrendingMovies();
+	const { data, isError, refetch } = useTrendingMovies();
 
-	const handlePlayTrailer = async (movieId: string) => {
-		try {
-			const trailer = await movieService.getTrailerById("movie", movieId);
-			if (trailer?.key) {
-				setTrailer({
-					title: activeMovie?.title || trailer.name,
-					url: `https://www.youtube.com/embed/${trailer.key}`,
-				});
-				setShowTrailerModal(true);
-			} else {
-				toast.error("Trailer not available");
-			}
-		} catch (error) {
-			toast.error("Failed to load trailer");
-			console.error("Failed to load trailer", error);
-		}
+	const handlePlayTrailer = () => {
+		if (!activeMovie) return;
+		openTrailer({
+			title: activeMovie.title,
+			mediaType: "movie",
+			id: activeMovie.id,
+		});
 	};
 
 	useEffect(() => {
@@ -102,14 +91,41 @@ const Hero = () => {
 		}
 	}, [isTransitioning]);
 
-	// Auto-rotate (premium feel)
+	// Auto-rotate (premium feel) — paused while a trailer is open.
 	useEffect(() => {
-		if (heroMovies.length === 0) return;
+		if (heroMovies.length === 0 || trailerTarget) return;
 		const timer = setInterval(handleNext, 10000);
 		return () => clearInterval(timer);
-	}, [heroMovies.length, handleNext]);
-	
-	if (!activeMovie) return <HeroSkeleton />;
+	}, [heroMovies.length, handleNext, trailerTarget]);
+
+	if (!activeMovie) {
+		if (isError || (data && data.length === 0)) {
+			return (
+				<div className='flex h-full w-full items-center px-4 md:px-6'>
+					<div className='max-w-md rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm'>
+						<p className='text-[10px] font-bold uppercase tracking-[0.3em] text-teal-400'>
+							Featured
+						</p>
+						<h2 className='mt-2 text-xl font-semibold text-white md:text-2xl'>
+							Couldn&apos;t load tonight&apos;s spotlight
+						</h2>
+						<p className='mt-2 text-xs leading-relaxed text-white/50 md:text-sm'>
+							TMDB didn&apos;t respond as expected. Check your connection and
+							try again.
+						</p>
+						<button
+							type='button'
+							onClick={() => void refetch()}
+							className='mt-5 min-h-11 cursor-pointer rounded-full bg-teal-600 px-5 py-2.5 text-xs font-semibold text-white transition-all duration-300 hover:bg-teal-500 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+							Try again
+						</button>
+					</div>
+				</div>
+			);
+		}
+
+		return <HeroSkeleton />;
+	}
 
 	return (
 		<div className='flex items-center relative h-full w-full px-4 md:px-6'>
@@ -119,14 +135,18 @@ const Hero = () => {
 				</p>
 			</div>
 
-			<div className='absolute bottom-10 z-40 right-5' onClick={handleNext}>
-				<div className='flex flex-col items-center gap-2 cursor-pointer active:scale-95 transition-transform duration-500 ease-in-out group'>
-					<div className='h-20 md:h-25 w-30 md:w-40 border border-white/5 bg-white/5 backdrop-blur-sm rounded-xl md:rounded-2xl overflow-hidden relative'>
+			<button
+				type='button'
+				onClick={handleNext}
+				aria-label='Show next featured title'
+				className='absolute bottom-10 z-40 right-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300'>
+				<span className='flex flex-col items-center gap-2 active:scale-95 transition-transform duration-500 ease-in-out group'>
+					<span className='h-20 md:h-25 w-30 md:w-40 border border-white/5 bg-white/5 backdrop-blur-sm rounded-xl md:rounded-2xl overflow-hidden relative block'>
 						{heroMovies?.map((movie) => (
 							<img
 								key={movie.id}
 								src={movie.bg}
-								alt='Preview'
+								alt=''
 								className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out group-hover:scale-110
                 ${
 									movie.id === nextMovie?.id
@@ -135,13 +155,13 @@ const Hero = () => {
 								}`}
 							/>
 						))}
-						<div className='absolute inset-0 z-20 bg-black/40 group-hover:bg-transparent transition-all duration-300 ease-in-out' />
-					</div>
+						<span className='absolute inset-0 z-20 bg-black/40 group-hover:bg-transparent transition-all duration-300 ease-in-out' />
+					</span>
 					<span className='capitalize font-normal flex items-center gap-1 text-[9px] md:text-[10px] animate-pulse group-hover:animate-none'>
 						up next <IoIosArrowRoundForward className='' />
 					</span>
-				</div>
-			</div>
+				</span>
+			</button>
 
 			<div ref={textContainerRef} className='w-full flex flex-col gap-1'>
 				<div className='flex items-center gap-1.5'>
@@ -165,20 +185,21 @@ const Hero = () => {
 				</h1>
 				<div className='flex mb-4'>
 					<button
-						onClick={() => handlePlayTrailer(String(activeMovie.id))}
-						className='text-[10px] md:text-xs mr-4 px-6 py-2 rounded bg-white/10 font-medium flex items-center backdrop-blur-[2px] cursor-pointer active:scale-95 transition-all duration-300 ease-in-out'>
-						<span className='mr-1'>
+						type='button'
+						onClick={handlePlayTrailer}
+						className='text-[10px] md:text-xs mr-4 px-6 py-2 rounded bg-white/10 font-medium flex items-center backdrop-blur-[2px] cursor-pointer active:scale-95 transition-all duration-300 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+						<span className='mr-1' aria-hidden='true'>
 							<BsFillPlayFill />
 						</span>
 						Play Trailer
 					</button>
-					<Link to={`/movie/${activeMovie.id}`}>
-						<button className='text-[10px] md:text-xs mr-4 px-6 py-2 rounded bg-white/10 font-medium flex items-center backdrop-blur-[2px] cursor-pointer active:scale-95 transition-all duration-300 ease-in-out'>
-							<span className='text-white mr-2'>
-								<GrCircleInformation />
-							</span>
-							More info
-						</button>
+					<Link
+						to={`/movie/${activeMovie.id}`}
+						className='text-[10px] md:text-xs mr-4 px-6 py-2 rounded bg-white/10 font-medium flex items-center backdrop-blur-[2px] transition-all duration-300 ease-in-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+						<span className='text-white mr-2' aria-hidden='true'>
+							<GrCircleInformation />
+						</span>
+						More info
 					</Link>
 				</div>
 				<p className='text-xs md:text-sm font-normal'>

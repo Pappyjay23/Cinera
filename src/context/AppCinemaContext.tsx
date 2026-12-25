@@ -1,8 +1,11 @@
+import type { TrailerTarget } from "@/types/trailer";
 import {
 	createContext,
-	type ReactNode,
+	useCallback,
 	useContext,
+	useMemo,
 	useState,
+	type ReactNode,
 } from "react";
 
 export type HeroMovie = {
@@ -15,11 +18,6 @@ export type HeroMovie = {
 	genres?: string[];
 };
 
-type Trailer = {
-	title: string;
-	url: string;
-};
-
 interface AppCinemaContextType {
 	activeMovie: HeroMovie | null;
 	nextMovie: HeroMovie | null;
@@ -28,10 +26,9 @@ interface AppCinemaContextType {
 	isTransitioning: boolean;
 	heroMovies: HeroMovie[];
 	setHeroMovies: React.Dispatch<React.SetStateAction<HeroMovie[]>>;
-	showTrailerModal: boolean;
-	setShowTrailerModal: React.Dispatch<React.SetStateAction<boolean>>;
-	trailer: Trailer;
-	setTrailer: React.Dispatch<React.SetStateAction<Trailer>>;
+	trailerTarget: TrailerTarget | null;
+	openTrailer: (target: TrailerTarget) => void;
+	closeTrailer: () => void;
 	searchQuery: string;
 	setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
 	selectedGenres: string[];
@@ -53,17 +50,15 @@ export const AppCinemaProvider = ({ children }: { children: ReactNode }) => {
 		heroMovies.length > 0 ? (activeIndex + 1) % heroMovies.length : 0;
 	const nextMovie = heroMovies.length > 0 ? heroMovies[nextIndex] : null;
 
-	const [trailer, setTrailer] = useState<Trailer>({
-		title: "",
-		url: "",
-	});
-	const [showTrailerModal, setShowTrailerModal] = useState(false);
+	const [trailerTarget, setTrailerTarget] = useState<TrailerTarget | null>(
+		null,
+	);
 
 	const [searchQuery, setSearchQuery] = useState("");
 
 	const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
 
-	const handleNext = () => {
+	const handleNext = useCallback(() => {
 		if (isTransitioning || heroMovies.length === 0) return;
 
 		setIsTransitioning(true);
@@ -72,27 +67,50 @@ export const AppCinemaProvider = ({ children }: { children: ReactNode }) => {
 			setActiveIndex(nextIndex);
 			setIsTransitioning(false);
 		}, 500);
-	};
+	}, [heroMovies.length, isTransitioning, nextIndex]);
+
+	const openTrailer = useCallback((target: TrailerTarget) => {
+		setTrailerTarget(target);
+	}, []);
+
+	const closeTrailer = useCallback(() => {
+		setTrailerTarget(null);
+	}, []);
+
+	const value = useMemo(
+		() => ({
+			activeMovie,
+			nextMovie,
+			activeIndex,
+			handleNext,
+			isTransitioning,
+			heroMovies,
+			setHeroMovies,
+			trailerTarget,
+			openTrailer,
+			closeTrailer,
+			searchQuery,
+			setSearchQuery,
+			selectedGenres,
+			setSelectedGenres,
+		}),
+		[
+			activeMovie,
+			nextMovie,
+			activeIndex,
+			handleNext,
+			isTransitioning,
+			heroMovies,
+			trailerTarget,
+			openTrailer,
+			closeTrailer,
+			searchQuery,
+			selectedGenres,
+		],
+	);
 
 	return (
-		<AppCinemaContext.Provider
-			value={{
-				activeMovie,
-				nextMovie,
-				activeIndex,
-				handleNext,
-				isTransitioning,
-				heroMovies,
-				setHeroMovies,
-				setShowTrailerModal,
-				showTrailerModal,
-				trailer,
-				setTrailer,
-				searchQuery,
-				setSearchQuery,
-				selectedGenres,
-				setSelectedGenres,
-			}}>
+		<AppCinemaContext.Provider value={value}>
 			{children}
 		</AppCinemaContext.Provider>
 	);

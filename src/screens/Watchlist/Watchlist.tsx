@@ -170,10 +170,10 @@ const WatchlistScreen = () => {
 										type='button'
 										aria-pressed={isActive}
 										onClick={() => updateFilter("status", tab.value)}
-										className={`flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[11px] font-medium transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 sm:text-xs ${
+										className={`flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-3 py-2 text-[11px] font-medium threed-effect transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 sm:text-xs ${
 											isActive
 												? activeClass
-												: "border border-transparent text-white/50 hover:bg-white/5 hover:text-white"
+												: "border-white/10 text-white/50 hover:bg-white/5 hover:text-white"
 										}`}>
 										{tab.label}
 										<span
@@ -203,10 +203,10 @@ const WatchlistScreen = () => {
 											type='button'
 											aria-pressed={isActive}
 											onClick={() => updateFilter("mediaType", tab.value)}
-											className={`min-h-10 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-[11px] font-medium transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 sm:text-xs ${
+											className={`min-h-10 cursor-pointer whitespace-nowrap rounded-full border border-transparent px-3.5 py-2 text-[11px] font-medium threed-effect transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 sm:text-xs ${
 												isActive
 													? "bg-teal-700 text-white shadow-lg shadow-teal-900/30"
-													: "text-white/50 hover:bg-white/5 hover:text-white"
+													: "border-white/10 text-white/50 hover:bg-white/5 hover:text-white"
 											}`}>
 											{tab.label}
 										</button>

@@ -4,7 +4,11 @@ import MovieCardSkeleton from "@/components/shared/MovieCardSkeleton";
 import { UseAppContext } from "@/context/AppCinemaContext";
 import { useSearch } from "@/hooks/useSearch";
 import { useEffect, useRef, useState } from "react";
-import { IoArrowUp, IoSearch } from "react-icons/io5";
+import {
+	IoArrowUp,
+	IoRefreshOutline,
+	IoSearch,
+} from "react-icons/io5";
 import { useInView } from "react-intersection-observer";
 import { Link } from "react-router-dom";
 
@@ -28,45 +32,98 @@ const SearchScreen = () => {
 		containerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
 	};
 
-	const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-		useSearch(searchQuery);
+	const {
+		data,
+		isLoading,
+		isError,
+		isFetching,
+		isDebouncing,
+		debouncedQuery,
+		refetchSearch,
+		fetchNextPage,
+		hasNextPage,
+		isFetchingNextPage,
+	} = useSearch(searchQuery);
 
 	const movies = data?.pages.flatMap((page) => page.results) || [];
+	const trimmedQuery = searchQuery.trim();
+	const hasSearchableQuery = trimmedQuery.length > 1;
 
 	const lastPage = data?.pages[data.pages.length - 1];
 	const hasMoviesOnLastPage = lastPage ? lastPage.pageItemsCount > 0 : false;
 
+	const showPrompt = !hasSearchableQuery;
+	const showInitialLoading =
+		hasSearchableQuery &&
+		!isError &&
+		movies.length === 0 &&
+		(isLoading || isDebouncing || isFetching);
+	const showError = hasSearchableQuery && isError && movies.length === 0;
+	const showEmpty =
+		hasSearchableQuery &&
+		!isError &&
+		!isLoading &&
+		!isDebouncing &&
+		movies.length === 0;
+	const showResults = hasSearchableQuery && movies.length > 0;
+
 	useEffect(() => {
-		if (inView && hasNextPage && !isFetchingNextPage && hasMoviesOnLastPage) {
+		if (
+			inView &&
+			hasNextPage &&
+			!isFetchingNextPage &&
+			!isError &&
+			hasMoviesOnLastPage
+		) {
 			fetchNextPage();
 		}
 	}, [
 		inView,
 		hasNextPage,
 		isFetchingNextPage,
+		isError,
 		hasMoviesOnLastPage,
 		fetchNextPage,
 	]);
 
 	return (
 		<div className='overflow-hidden w-full pt-15 md:pt-20 pb-8 bg-black/40 backdrop-blur-xs px-4 md:px-6 relative'>
-			<div className='flex justify-center mt-5'>
-				<div className=' threed-effect text-xs flex items-center gap-2 px-4 py-3 rounded-full bg-white/10 backdrop-blur-md font-extralight w-[90%] md:w-[40%] lg:w-[30%]'>
-					<IoSearch className='text-xl' />
-					<div className='h-5 w-px bg-white/20 rounded-full'></div>
+			<div role='search' className='flex justify-center mt-5'>
+				<div className='threed-effect text-xs flex items-center gap-2 px-4 py-3 rounded-full bg-white/10 backdrop-blur-md font-extralight w-[90%] md:w-[40%] lg:w-[30%]'>
+					<IoSearch aria-hidden='true' className='shrink-0 text-xl' />
+					<div className='h-5 w-px bg-white/20 rounded-full' />
 					<input
 						type='text'
+						aria-label='Search movies and TV series'
 						value={searchQuery}
 						onChange={(e) => setSearchQuery(e.target.value)}
-						className='outline-none border-0 w-full text-white placeholder:text-white'
+						className='outline-none border-0 w-full bg-transparent text-white placeholder:text-white/70'
 						placeholder='Search for a Movie or TV Series'
+						autoComplete='off'
+						spellCheck={false}
+						enterKeyHint='search'
 						autoFocus
 					/>
 				</div>
 			</div>
 
-			{isLoading && movies.length === 0 && (
-				<div className='relative py-4 flex flex-wrap justify-center gap-3 items-center h-[70svh] md:h-[60svh] overflow-y-auto px-2'>
+			{showPrompt && (
+				<div className='flex flex-col items-center justify-center py-20 text-center'>
+					<div className='mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/5'>
+						<IoSearch aria-hidden='true' className='text-4xl text-white/20' />
+					</div>
+					<h3 className='text-lg font-medium text-white'>
+						Find your next watch
+					</h3>
+					<p className='mt-2 max-w-xs text-xs leading-relaxed text-white/45'>
+						Search across movies and TV series by title. Try “Dune”,
+						“Severance”, or “Arrival”.
+					</p>
+				</div>
+			)}
+
+			{showInitialLoading && (
+				<div className='relative mt-4 flex h-[70svh] flex-wrap content-start justify-center gap-3 overflow-hidden px-2 py-4 md:h-[60svh]'>
 					{Array(8)
 						.fill(null)
 						.map((_, index) => (
@@ -75,7 +132,27 @@ const SearchScreen = () => {
 				</div>
 			)}
 
-			{movies.length > 0 ? (
+			{showError && (
+				<div className='flex flex-col items-center justify-center py-20 text-center'>
+					<div className='mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-red-400/20 bg-red-500/10 text-red-300'>
+						<IoRefreshOutline aria-hidden='true' size={26} />
+					</div>
+					<h3 className='text-lg font-semibold text-white md:text-xl'>
+						Search is temporarily unavailable
+					</h3>
+					<p className='mb-6 mt-2 max-w-sm text-xs leading-relaxed text-white/45 md:text-sm'>
+						We couldn&apos;t reach TMDB. Check your connection and try again.
+					</p>
+					<button
+						type='button'
+						onClick={() => void refetchSearch()}
+						className='min-h-11 cursor-pointer rounded-full bg-teal-600 px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-teal-500 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+						Try again
+					</button>
+				</div>
+			)}
+
+			{showResults && (
 				<div className='relative flex mt-4'>
 					<div
 						ref={containerRef}
@@ -84,7 +161,9 @@ const SearchScreen = () => {
 							isLoading ? "opacity-0 z-1" : "opacity-100 z-2"
 						} transition-all duration-700 ease-in-out`}>
 						{movies.map((movie) => (
-							<Link to={`/${movie.mediaType}/${movie.id}`} key={movie.id}>
+							<Link
+								to={`/${movie.mediaType}/${movie.id}`}
+								key={`${movie.mediaType}-${movie.id}`}>
 								<MovieCard
 									id={movie.id}
 									size='lg'
@@ -110,18 +189,35 @@ const SearchScreen = () => {
 								)}
 							</div>
 						)}
+						{isError && (
+							<div className='flex w-full items-center justify-center gap-3 pb-4 text-xs text-white/50'>
+								<span>Couldn&apos;t load more results.</span>
+								<button
+									type='button'
+									onClick={() => void refetchSearch()}
+									className='min-h-9 cursor-pointer rounded-full bg-teal-600 px-4 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-teal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
+									Try again
+								</button>
+							</div>
+						)}
 					</div>
 				</div>
-			) : (
-				!isLoading && !movies.length && <EmptyResult />
+			)}
+
+			{showEmpty && (
+				<EmptyResult
+					title={`No results for “${debouncedQuery}”`}
+					description='Try a different title, check the spelling, or explore one of these genres.'
+				/>
 			)}
 
 			{showScrollTop && (
 				<button
+					type='button'
 					onClick={scrollToTop}
 					aria-label='Scroll to top'
 					className='absolute bottom-4 md:bottom-8 right-4 md:right-8 z-80 w-9 h-9 text-sm rounded-full bg-teal-600 text-white flex items-center justify-center shadow-2xl hover:bg-teal-500 active:scale-95 transition-all duration-500 ease-in-out cursor-pointer'>
-					<IoArrowUp />
+					<IoArrowUp aria-hidden='true' />
 				</button>
 			)}
 		</div>

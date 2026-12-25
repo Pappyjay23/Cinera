@@ -43,13 +43,14 @@ const transformMovieData = (
 };
 
 export const useTrendingMovies = () => {
-	const { data: genreMap } = useQuery({
+	const genreQuery = useQuery({
 		queryKey: ["genres", "unified"],
 		queryFn: movieService.getUnifiedGenres,
 		staleTime: Infinity,
 	});
+	const genreMap = genreQuery.data;
 
-	return useQuery({
+	const trendingQuery = useQuery({
 		queryKey: ["movies", "trending"],
 		queryFn: async () => {
 			const results = await movieService.getTrending();
@@ -68,6 +69,16 @@ export const useTrendingMovies = () => {
 		enabled: !!genreMap,
 		staleTime: 1000 * 60 * 60,
 	});
+
+	return {
+		...trendingQuery,
+		isLoading: genreQuery.isLoading || trendingQuery.isLoading,
+		isError: genreQuery.isError || trendingQuery.isError,
+		refetch: async () => {
+			if (genreQuery.isError) await genreQuery.refetch();
+			else await trendingQuery.refetch();
+		},
+	};
 };
 
 export const useMediaDetails = (
@@ -85,11 +96,12 @@ export const useMediaDetails = (
 export const useTrendingMovieAndShow = (
 	activeTab: "all" | "movie" | "tv" | undefined
 ) => {
-	const { data: genreMap, isLoading: isGenreLoading } = useQuery({
+	const genreQuery = useQuery({
 		queryKey: ["genres", "unified"],
 		queryFn: movieService.getUnifiedGenres,
 		staleTime: Infinity,
 	});
+	const genreMap = genreQuery.data;
 
 	const trendingQuery = useQuery({
 		queryKey: ["trending", activeTab],
@@ -103,7 +115,12 @@ export const useTrendingMovieAndShow = (
 
 	return {
 		...trendingQuery,
-		isLoading: isGenreLoading || trendingQuery.isLoading,
+		isLoading: genreQuery.isLoading || trendingQuery.isLoading,
+		isError: genreQuery.isError || trendingQuery.isError,
+		refetch: async () => {
+			if (genreQuery.isError) await genreQuery.refetch();
+			else await trendingQuery.refetch();
+		},
 	};
 };
 
@@ -111,13 +128,14 @@ export const useDiscoverMovies = (
 	type: "all" | "movie" | "tv",
 	selectedGenreNames: string[]
 ) => {
-	const { data: genreMap } = useQuery({
+	const genreQuery = useQuery({
 		queryKey: ["genres", "unified"],
 		queryFn: movieService.getUnifiedGenres,
 		staleTime: Infinity,
 	});
+	const genreMap = genreQuery.data;
 
-	return useInfiniteQuery({
+	const discoverQuery = useInfiniteQuery({
 		queryKey: ["discover", type, selectedGenreNames],
 		queryFn: async ({ pageParam = 1 }) => {
 			// Create reverse lookup: name -> id
@@ -156,14 +174,26 @@ export const useDiscoverMovies = (
 		staleTime: 1000 * 60 * 30,
 		initialPageParam: 1,
 	});
+
+	return {
+		...discoverQuery,
+		isLoading:
+			(!genreMap && genreQuery.isLoading) || discoverQuery.isLoading,
+		isError: genreQuery.isError || discoverQuery.isError,
+		refetch: async () => {
+			if (genreQuery.isError) await genreQuery.refetch();
+			else await discoverQuery.refetch();
+		},
+	};
 };
 
 export const useHomeMovies = () => {
-	const { data: genreMap } = useQuery({
+	const genreQuery = useQuery({
 		queryKey: ["genres", "unified"],
 		queryFn: movieService.getUnifiedGenres,
 		staleTime: Infinity,
 	});
+	const genreMap = genreQuery.data;
 
 	const fetchEnabled = !!genreMap;
 
@@ -248,17 +278,27 @@ export const useHomeMovies = () => {
 		};
 	};
 
-	const isLoading =
-		!fetchEnabled ||
-		trending.isLoading ||
-		upcoming.isLoading ||
-		topRated.isLoading ||
-		action.isLoading;
+	const toRowState = (query: {
+		isLoading: boolean;
+		isError: boolean;
+		refetch: () => Promise<unknown>;
+	}) => ({
+		isLoading: !fetchEnabled || query.isLoading,
+		isError: genreQuery.isError || query.isError,
+		refetch: async () => {
+			if (genreQuery.isError) await genreQuery.refetch();
+			else await query.refetch();
+		},
+	});
 
 	return {
-		isLoading,
-		data: isLoading
-			? { trending: [], upcoming: [], topRated: [], action: [], sciFi: [] }
-			: getDeduplicatedData(),
+		data: getDeduplicatedData(),
+		rows: {
+			trending: toRowState(trending),
+			upcoming: toRowState(upcoming),
+			topRated: toRowState(topRated),
+			action: toRowState(action),
+			sciFi: toRowState(sciFiTv),
+		},
 	};
 };

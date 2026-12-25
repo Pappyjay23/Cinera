@@ -1,4 +1,3 @@
-import { movieService } from "@/api/movieService";
 import { UserAuth } from "@/context/AuthContext";
 import { UseAppContext } from "@/context/AppCinemaContext";
 import { useAddToWatchlist, useWatchlist } from "@/hooks/useWatchlist";
@@ -48,7 +47,7 @@ const MovieCard = ({
 	mediaType = "movie",
 	rating,
 }: MovieCardProps) => {
-	const { setShowTrailerModal, setTrailer } = UseAppContext();
+	const { openTrailer } = UseAppContext();
 	const { session } = UserAuth();
 	const isLoggedIn = !!session;
 
@@ -76,23 +75,12 @@ const MovieCard = ({
 		rating,
 	};
 
-	const handlePlayTrailer = async (movieId: string) => {
-		if (!movieId || !mediaType) return;
-		try {
-			const trailer = await movieService.getTrailerById(mediaType, movieId);
-			if (trailer?.key) {
-				setTrailer({
-					title: title || trailer.name,
-					url: `https://www.youtube.com/embed/${trailer.key}`,
-				});
-				setShowTrailerModal(true);
-			} else {
-				toast.error("Trailer not available");
-			}
-		} catch (error) {
-			toast.error("Failed to load trailer");
-			console.error("Failed to load trailer", error);
-		}
+	const handlePlayTrailer = () => {
+		openTrailer({
+			title,
+			mediaType,
+			id,
+		});
 	};
 
 	const handleAdd = async () => {
@@ -216,7 +204,7 @@ const MovieCard = ({
 									onClick={(e) => {
 										e.preventDefault();
 										e.stopPropagation();
-										handlePlayTrailer(String(id));
+										handlePlayTrailer();
 									}}
 									aria-label={`Play trailer for ${title}`}
 									className='transform-gpu p-2 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
@@ -265,7 +253,7 @@ const MovieCard = ({
 									onClick={(e) => {
 										e.preventDefault();
 										e.stopPropagation();
-										handlePlayTrailer(String(id));
+										handlePlayTrailer();
 									}}
 									aria-label={`Play trailer for ${title}`}
 									className='transform-gpu p-1 bg-teal-500/50 lg:bg-white/10 threed-effect hover:bg-teal-500 backdrop-blur-md border border-white/20 rounded-full text-white transition-all duration-700 ease-in-out cursor-pointer active:scale-90 h-7 w-7 flex justify-center items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300'>
