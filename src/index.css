@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* True hover devices only: touch tablets must always see card action buttons. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
 @font-face {
 	font-family: "DM Sans";
 	src: url("/fonts/DMSans-Variable.woff2") format("woff2");

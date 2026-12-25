@@ -118,7 +118,7 @@ begin
 				'rating', '8.4'
 			),
 			'watching',
-			5,
+			10,
 			'Season 2 is unreal — the production design alone is worth it.',
 			pg_catalog.now() - interval '1 hour'
 		),
@@ -156,7 +156,7 @@ begin
 				'rating', '8.1'
 			),
 			'watched',
-			5,
+			10,
 			'Villeneuve at the top of his game. The sound design is a character of its own.',
 			pg_catalog.now() - interval '1 day'
 		),
@@ -175,7 +175,7 @@ begin
 				'rating', '8.1'
 			),
 			'watching',
-			4,
+			8,
 			'Stressful in the best way. Every episode feels like a short film.',
 			pg_catalog.now() - interval '2 days'
 		),
@@ -213,7 +213,7 @@ begin
 				'rating', '7.6'
 			),
 			'watched',
-			5,
+			10,
 			'Quiet, devastating science fiction. A film I keep coming back to.',
 			pg_catalog.now() - interval '5 days'
 		),
@@ -232,7 +232,7 @@ begin
 				'rating', '7.7'
 			),
 			'watched',
-			4,
+			8,
 			'Chaotic, funny, and somehow deeply moving.',
 			pg_catalog.now() - interval '8 days'
 		),
@@ -251,7 +251,7 @@ begin
 				'rating', '8.5'
 			),
 			'watched',
-			5,
+			10,
 			'Comfort cinema. Still magical every time.',
 			pg_catalog.now() - interval '12 days'
 		);
@@ -302,7 +302,7 @@ begin
 				'rating', '8.4'
 			),
 			'watching',
-			5,
+			10,
 			'Season 2 is unreal — the production design alone is worth it.',
 			pg_catalog.now() - interval '1 hour'
 		),
@@ -340,7 +340,7 @@ begin
 				'rating', '8.1'
 			),
 			'watched',
-			5,
+			10,
 			'Villeneuve at the top of his game. The sound design is a character of its own.',
 			pg_catalog.now() - interval '1 day'
 		),
@@ -359,7 +359,7 @@ begin
 				'rating', '8.1'
 			),
 			'watching',
-			4,
+			8,
 			'Stressful in the best way. Every episode feels like a short film.',
 			pg_catalog.now() - interval '2 days'
 		),
@@ -397,7 +397,7 @@ begin
 				'rating', '7.6'
 			),
 			'watched',
-			5,
+			10,
 			'Quiet, devastating science fiction. A film I keep coming back to.',
 			pg_catalog.now() - interval '5 days'
 		),
@@ -416,7 +416,7 @@ begin
 				'rating', '7.7'
 			),
 			'watched',
-			4,
+			8,
 			'Chaotic, funny, and somehow deeply moving.',
 			pg_catalog.now() - interval '8 days'
 		),
@@ -435,7 +435,7 @@ begin
 				'rating', '8.5'
 			),
 			'watched',
-			5,
+			10,
 			'Comfort cinema. Still magical every time.',
 			pg_catalog.now() - interval '12 days'
 		);

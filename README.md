@@ -28,7 +28,7 @@ Try it without signing up: open the [live demo](https://cinera-vp.vercel.app) an
 
 - **Discover** — cinematic hero, curated rows (Trending, New Releases, Modern Classics, Adrenaline Rush, Sci-Fi TV), pluralistic genre filters, and infinite scroll.
 - **Search** — debounced TMDB multi-search with pagination, loading/error/empty states, and the same quick genre discovery links everywhere.
-- **Watchlist 2.0** — status (Want to Watch / Watching / Watched), 5-star personal rating, notes, counts, status and media-type filters, sort (recent, title, rating), URL-synced filters, optimistic updates with rollback, and Undo on removal.
+- **Watchlist 2.0** — status (Want to Watch / Watching / Watched), 10-point personal rating, notes, counts, status and media-type filters, sort (recent, title, rating), URL-synced filters, optimistic updates with rollback, and Undo on removal.
 - **One-click demo** — a single button signs into a seeded showcase account and resets its watchlist so every visitor sees a curated, populated app. Reset is also available from the profile menu.
 - **Trailer theater** — trailers load on demand in a responsive 16:9 player inside an opaque full-screen theater. The player pauses hero rotation, offers an “Open on YouTube” fallback, and handles unavailable trailers with retry.
 - **Detail pages** — region-aware streaming providers (JustWatch data via TMDB), clickable genre chips that deep-link into Explore, cast, metadata, and trailer availability handling.
@@ -112,8 +112,8 @@ Additional changes:
 
 ### Testing, CI and deployment
 
-- **43 unit/component tests across 8 files** using Vitest, React Testing Library, user-event, and jsdom.
-  - Watchlist filtering/sorting/counting/URL parsing, TMDB trailer selection and formatters, YouTube URL validation, watch-provider region merging, safe auth redirects, avatar initials fallback, production CSP guardrails (Google OAuth avatars, DiceBear, TMDB), and the custom dropdown’s pointer + keyboard behavior.
+- **46 unit/component tests across 9 files** using Vitest, React Testing Library, user-event, and jsdom.
+  - Watchlist filtering/sorting/counting/URL parsing, TMDB trailer selection and formatters, YouTube URL validation, watch-provider region merging, safe auth redirects, avatar initials fallback, service-worker image cache policy (TMDB artwork only; avatars bypass the worker), production CSP guardrails (Google OAuth avatars, DiceBear, TMDB), and the custom dropdown’s pointer + keyboard behavior.
 - **GitHub Actions CI** runs `lint → typecheck → test → build → npm audit --omit=dev` on pushes and PRs to `main`.
 - `npm audit --omit=dev` reports **0 vulnerabilities**. Ten moderate advisories remain in dev-only transitive tooling (`workbox-build → glob`, `typescript-eslint → minimatch`); they are not part of the client bundle.
 - `vercel.json` sets CSP, `X-Content-Type-Options`, `X-Frame-Options`, Referrer Policy, Permissions Policy, immutable asset caching, no-cache for the service worker/manifest, and an SPA fallback that excludes static files/extensions so missing assets return real 404s.

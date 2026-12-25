@@ -9,6 +9,7 @@ import { registerRoute } from "workbox-routing";
 import { CacheFirst, NetworkFirst } from "workbox-strategies";
 import { ExpirationPlugin } from "workbox-expiration";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
+import { isCacheableExternalImage } from "./utils/cachePolicy";
 
 declare let self: ServiceWorkerGlobalScope;
 
@@ -37,8 +38,13 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-	console.log("Service Worker activated");
-	event.waitUntil(Promise.all([self.clients.claim()]));
+	event.waitUntil(
+		Promise.all([
+			self.clients.claim(),
+			// Remove the legacy cache that also stored third-party avatar images.
+			caches.delete("external-images"),
+		]),
+	);
 });
 
 // Cache fonts
@@ -101,11 +107,16 @@ registerRoute(
 	})
 );
 
-// Cache external images
+// Cache public TMDB artwork only. Third-party avatars (Google, DiceBear, etc.)
+// bypass the worker so they load directly under CSP img-src, avoid worker
+// `connect-src` enforcement, and are never stored in Cache Storage.
 registerRoute(
-	({ request, sameOrigin }) => !sameOrigin && request.destination === "image",
+	({ request, sameOrigin, url }) =>
+		!sameOrigin &&
+		request.destination === "image" &&
+		isCacheableExternalImage(url),
 	new CacheFirst({
-		cacheName: "external-images",
+		cacheName: "tmdb-images",
 		plugins: [
 			new CacheableResponsePlugin({ statuses: [0, 200] }),
 			new ExpirationPlugin({

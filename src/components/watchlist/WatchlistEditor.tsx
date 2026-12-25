@@ -159,51 +159,51 @@ const WatchlistEditor = ({ item, onDone }: WatchlistEditorProps) => {
 			</div>
 
 			<div>
-				<p
-					id={ratingLabelId}
-					className='mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/50'>
-					Your rating
-				</p>
-				<div className='flex items-center justify-between gap-3'>
-					<div
-						role='group'
-						aria-labelledby={ratingLabelId}
-						className='flex items-center gap-1'>
-						{[1, 2, 3, 4, 5].map((value) => {
-							const isFilled = (userRating ?? 0) >= value;
-							return (
-								<button
-									key={value}
-									type='button'
-									aria-label={`${value} star${value === 1 ? "" : "s"}`}
-									aria-pressed={userRating === value}
-									onClick={() =>
-										setUserRating(userRating === value ? null : value)
-									}
-									className='flex h-11 w-9 cursor-pointer items-center justify-center rounded-lg transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 active:scale-95'>
-									<FaStar
-										aria-hidden='true'
-										className={`text-[22px] transition-colors duration-200 ${
-											isFilled ? "text-amber-400" : "text-white/20"
-										}`}
-									/>
-								</button>
-							);
-						})}
-					</div>
+				<div className='mb-2 flex items-center justify-between gap-3'>
+					<p
+						id={ratingLabelId}
+						className='text-[10px] font-bold uppercase tracking-[0.2em] text-white/50'>
+						Your rating
+					</p>
 					<div className='flex items-center gap-2'>
-						<span className='text-xs font-medium text-white/70'>
-							{userRating ? `${userRating}/5` : "Not rated"}
+						<span className='text-xs font-medium tabular-nums text-white/70'>
+							{userRating ? `${userRating}/10` : "Not rated"}
 						</span>
 						{userRating !== null && (
 							<button
 								type='button'
 								onClick={() => setUserRating(null)}
-								className='cursor-pointer rounded-lg px-2 py-1 text-[10px] text-white/40 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-teal-400'>
+								className='cursor-pointer rounded-lg px-2 py-1 text-[10px] text-white/45 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-teal-400'>
 								Clear
 							</button>
 						)}
 					</div>
+				</div>
+				<div
+					role='group'
+					aria-labelledby={ratingLabelId}
+					className='grid w-full grid-cols-10 gap-x-0.5 sm:gap-x-1'>
+					{Array.from({ length: 10 }, (_, index) => index + 1).map((value) => {
+						const isFilled = (userRating ?? 0) >= value;
+						return (
+							<button
+								key={value}
+								type='button'
+								aria-label={`${value} out of 10`}
+								aria-pressed={userRating === value}
+								onClick={() =>
+									setUserRating(userRating === value ? null : value)
+								}
+								className='flex h-10 w-full min-w-0 cursor-pointer items-center justify-center rounded-lg transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400 active:scale-95'>
+								<FaStar
+									aria-hidden='true'
+									className={`text-[20px] transition-colors duration-200 ${
+										isFilled ? "text-amber-400" : "text-white/20"
+									}`}
+								/>
+							</button>
+						);
+					})}
 				</div>
 			</div>
 
@@ -250,10 +250,10 @@ const WatchlistEditor = ({ item, onDone }: WatchlistEditorProps) => {
 					type='button'
 					onClick={handleRemove}
 					disabled={isSaving}
-					className='flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-red-400/20 bg-red-500/5 px-5 py-3 text-xs font-medium text-red-300 transition-all duration-300 hover:border-red-400/40 hover:bg-red-500/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300'>
+					className='flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-red-400/30 bg-red-600 px-5 py-3 text-xs font-semibold text-white shadow-lg shadow-red-950/25 transition-all duration-300 hover:bg-red-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300'>
 					{removeMutation.isPending ? (
 						<>
-							<span className='h-4 w-4 animate-spin rounded-full border-2 border-red-300/30 border-t-red-300' />
+							<span className='h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white' />
 							Removing…
 						</>
 					) : (
