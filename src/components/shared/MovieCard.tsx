@@ -355,16 +355,6 @@ const MovieCard = ({
 				) : (
 					<div className='pointer-events-none absolute bottom-0 left-0 w-full p-4 md:p-5 z-30'>
 						<div className='flex flex-wrap items-center gap-1.5'>
-							{watchlistItem && statusMeta && (
-								<span
-									className={`px-2 py-0.5 backdrop-blur-md border rounded-full text-[9px] font-semibold tracking-wide flex items-center gap-1 select-none ${statusMeta.badgeClass}`}>
-									<span
-										aria-hidden='true'
-										className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}
-									/>
-									{statusMeta.label}
-								</span>
-							)}
 							<span
 								className={`px-2 py-0.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-[9px] capitalize tracking-wide font-normal text-teal-300 select-none`}>
 								{genre}
