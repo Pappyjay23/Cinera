@@ -111,7 +111,7 @@ const TrailerModal = ({ target, onClose }: TrailerModalProps) => {
 
 	return createPortal(
 		<div
-			className='fixed inset-0 z-[10000] flex flex-col bg-black md:items-center md:justify-center md:bg-black/90 md:p-6'
+			className='fixed inset-0 z-[10000] flex flex-col bg-background md:items-center md:justify-center md:p-6'
 			onMouseDown={(event) => {
 				if (event.target === event.currentTarget) onCloseRef.current();
 			}}>
