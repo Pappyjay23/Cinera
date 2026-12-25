@@ -37,7 +37,6 @@ const SearchScreen = () => {
 		isError,
 		isFetching,
 		isDebouncing,
-		debouncedQuery,
 		refetchSearch,
 		fetchNextPage,
 		hasNextPage,
@@ -51,7 +50,6 @@ const SearchScreen = () => {
 	const lastPage = data?.pages[data.pages.length - 1];
 	const hasMoviesOnLastPage = lastPage ? lastPage.pageItemsCount > 0 : false;
 
-	const showPrompt = !hasSearchableQuery;
 	const showInitialLoading =
 		hasSearchableQuery &&
 		!isError &&
@@ -105,21 +103,6 @@ const SearchScreen = () => {
 					/>
 				</div>
 			</div>
-
-			{showPrompt && (
-				<div className='flex flex-col items-center justify-center py-20 text-center'>
-					<div className='mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/5'>
-						<IoSearch aria-hidden='true' className='text-4xl text-white/20' />
-					</div>
-					<h3 className='text-lg font-medium text-white'>
-						Find your next watch
-					</h3>
-					<p className='mt-2 max-w-xs text-xs leading-relaxed text-white/60'>
-						Search across movies and TV series by title. Try “Dune”,
-						“Severance”, or “Arrival”.
-					</p>
-				</div>
-			)}
 
 			{showInitialLoading && (
 				<div className='relative mt-4 flex h-[70svh] flex-wrap content-start justify-center gap-3 overflow-hidden px-2 py-4 md:h-[60svh]'>
@@ -200,12 +183,14 @@ const SearchScreen = () => {
 				</div>
 			)}
 
-			{showEmpty && (
+			{!hasSearchableQuery ? (
 				<EmptyResult
-					title={`No results for “${debouncedQuery}”`}
-					description='Try a different title, check the spelling, or explore one of these genres.'
+					title='Find your next watch'
+					description='Search across movies and TV series by title. Try “Dune”, “Severance”, or “Arrival”.'
 				/>
-			)}
+			) : showEmpty ? (
+				<EmptyResult />
+			) : null}
 
 			{showScrollTop && (
 				<button
