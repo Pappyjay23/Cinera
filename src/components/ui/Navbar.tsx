@@ -3,15 +3,18 @@ import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import Logo from "@/components/ui/Logo";
 import { Link } from "react-router-dom";
-import { IoBookmark } from "react-icons/io5";
+import { IoBookmark, IoRefreshOutline } from "react-icons/io5";
 import { LuLogOut } from "react-icons/lu";
 import { UserAuth } from "@/context/AuthContext";
 import { useDemoLogin } from "@/hooks/useDemoLogin";
+import { useResetDemoWatchlist } from "@/hooks/useWatchlist";
 import { isDemoUser } from "@/utils/demo";
+import { toast } from "sonner";
 
 const Navbar = () => {
 	const { session, signOut, user } = UserAuth();
 	const { startDemo, isStartingDemo } = useDemoLogin();
+	const resetDemoMutation = useResetDemoWatchlist();
 
 	const isLoggedIn = !!session;
 	const isDemo = isDemoUser(session?.user.email);
@@ -82,6 +85,23 @@ const Navbar = () => {
 			user?.full_name || user?.email || "Cinera"
 		}`;
 
+	const handleResetDemo = async () => {
+		if (resetDemoMutation.isPending) return;
+
+		try {
+			await resetDemoMutation.mutateAsync();
+			toast.success("Demo watchlist reset", {
+				description: "The curated showcase titles are back.",
+			});
+			setShowDropdown(false);
+		} catch (error) {
+			console.error("Failed to reset demo watchlist:", error);
+			toast.error("Couldn't reset the demo watchlist", {
+				description: "Please try again in a moment.",
+			});
+		}
+	};
+
 	return (
 		<div className='flex items-center justify-between gap-2 absolute top-0 left-0 w-full p-4 backdrop-blur-sm z-100 rounded-t-3xl'>
 			<Logo />
@@ -136,7 +156,7 @@ const Navbar = () => {
 						{/* DROPDOWN MENU */}
 						<div
 							ref={dropDownRef}
-							className={`absolute top-12 right-0 w-48 bg-[#053330] threed-effect border border-white/10 backdrop-blur-3xl rounded-2xl p-2 shadow-2xl z-50 opacity-0 ${
+							className={`absolute top-12 right-0 w-52 bg-[#053330] threed-effect border border-white/10 backdrop-blur-3xl rounded-2xl p-2 shadow-2xl z-50 opacity-0 ${
 								showDropdown ? "visible" : "invisible"
 							}`}>
 							<div className='px-3 py-2 mb-1 border-bottom border-white/5'>
@@ -160,9 +180,27 @@ const Navbar = () => {
 								<IoBookmark size={14} /> My Watchlist
 							</Link>
 
+							{isDemo && (
+								<button
+									type='button'
+									onClick={() => void handleResetDemo()}
+									disabled={resetDemoMutation.isPending}
+									className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-amber-200 transition-colors hover:bg-amber-400/10 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300'>
+									<IoRefreshOutline
+										aria-hidden='true'
+										size={14}
+										className={resetDemoMutation.isPending ? "animate-spin" : ""}
+									/>
+									{resetDemoMutation.isPending
+										? "Resetting…"
+										: "Reset demo watchlist"}
+								</button>
+							)}
+
 							<div className='h-px bg-white/10 my-1' />
 
 							<button
+								type='button'
 								onClick={() => {
 									signOut();
 									setShowDropdown(false);
