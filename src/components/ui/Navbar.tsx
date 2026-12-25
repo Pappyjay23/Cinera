@@ -10,6 +10,7 @@ import { useDemoLogin } from "@/hooks/useDemoLogin";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useResetDemoWatchlist } from "@/hooks/useWatchlist";
 import { isDemoUser } from "@/utils/demo";
+import { getAvatarInitials } from "@/utils/avatar";
 import { toast } from "sonner";
 
 const Navbar = () => {
@@ -22,6 +23,7 @@ const Navbar = () => {
 	const isDemo = isDemoUser(session?.user.email);
 
 	const [showDropdown, setShowDropdown] = useState(false);
+	const [failedAvatarSrc, setFailedAvatarSrc] = useState<string | null>(null);
 	const dropDownRef = useRef<HTMLDivElement>(null);
 	const profileRef = useRef<HTMLButtonElement>(null);
 
@@ -97,12 +99,19 @@ const Navbar = () => {
 
 	const avatarUrl = user?.avatar_url;
 	const picture = user?.picture;
+	const userLabel =
+		(typeof user?.full_name === "string" && user.full_name.trim()) ||
+		(typeof user?.first_name === "string" && user.first_name.trim()) ||
+		(typeof user?.email === "string" && user.email.trim()) ||
+		"Cinera";
 	const avatarSrc =
 		(typeof avatarUrl === "string" && avatarUrl) ||
 		(typeof picture === "string" && picture) ||
-		`https://api.dicebear.com/7.x/avataaars/svg?seed=${
-			user?.full_name || user?.email || "Cinera"
-		}`;
+		`https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(
+			userLabel,
+		)}`;
+	const showAvatarFallback = failedAvatarSrc === avatarSrc;
+	const avatarInitials = getAvatarInitials(userLabel);
 
 	const handleResetDemo = async () => {
 		if (resetDemoMutation.isPending) return;
@@ -166,12 +175,22 @@ const Navbar = () => {
 									? "border-teal-500 scale-110"
 									: "border-white/20 hover:border-white/40"
 							}`}>
-							<img
-								src={avatarSrc}
-								alt=''
-								aria-hidden='true'
-								className='h-full w-full rounded-full bg-teal-900'
-							/>
+							{showAvatarFallback ? (
+								<span
+									aria-hidden='true'
+									className='flex h-full w-full items-center justify-center rounded-full bg-linear-to-br from-teal-600 to-teal-950 text-[11px] font-bold tracking-wide text-teal-50'>
+									{avatarInitials}
+								</span>
+							) : (
+								<img
+									src={avatarSrc}
+									alt=''
+									aria-hidden='true'
+									referrerPolicy='no-referrer'
+									onError={() => setFailedAvatarSrc(avatarSrc)}
+									className='h-full w-full rounded-full bg-teal-900 object-cover'
+								/>
+							)}
 						</button>
 
 						{/* DROPDOWN MENU */}
